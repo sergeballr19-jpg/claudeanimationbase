@@ -5,8 +5,11 @@
   "license": "MIT",
   "description": "Clawd, painted in p5.brush: a character kit and guide for making hand-painted Clawd animations",
   "scripts": {
-    "sheet": "node render.mjs --sheet=0,1,2,3,4,5 --out=out/sheet.jpg",
-    "video": "node render.mjs --clip --out=out/video.mp4"
+    "sheet": "node render.mjs --soft-gl --sheet=0.5,1.6,2.4,3.2,3.95,4.4 --cols=6 --w=320 --out=out/check/sheet.jpg",
+    "frames": "node render.mjs --soft-gl --frames --workers=4",
+    "encode": "node render.mjs --encode --size=1080x1920 --out=out/video.mp4",
+    "video": "npm run frames && npm run encode",
+    "clip": "node render.mjs --soft-gl --clip --size=1080x1920 --out=out/video.mp4"
   },
   "dependencies": {
     "p5": "^2.3.3",

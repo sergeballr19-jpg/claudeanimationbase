@@ -27,6 +27,17 @@ That renders the 11-second demo in [src/scenes/demo.js](src/scenes/demo.js). Ope
 
 On Linux, `render.mjs` starts Chrome with `--no-sandbox` (Ubuntu 23.10+ blocks Chrome's sandbox in headless use) and also finds a Chromium installed by Playwright. With no GPU at all, add `--soft-gl` to render WebGL in software: slow on watercolour fills, but it works. On a headless Linux machine with an NVIDIA GPU (a cloud or cluster node), add `--gpu-angle=gl-egl` (or `vulkan`); `node gpu_probe.mjs <chrome path>` shows which renderer each set of flags gets.
 
+## TikTok format (1080 × 1920) in this fork
+
+The canvas size comes from `PROJECT.width` / `PROJECT.height` in [src/config.js](src/config.js), set to **1080 × 1920 (9:16 portrait)**. Every MP4 is H.264 High profile, yuv420p, `+faststart`, ready for TikTok, Reels and Shorts; `--size=1080x1920` additionally scales and pads to exactly that size if you change the canvas. Set `width: 1920, height: 1080` to go back to landscape (the original demo is staged for landscape).
+
+The current scene is [src/scenes/dandelion.js](src/scenes/dandelion.js) ("Pusteblume", 5 s, a hand-drawn girl blowing a dandelion; see [STORYBOARD.md](STORYBOARD.md)). On a machine without a GPU (like a cloud container):
+
+```bash
+npm install
+npm run video            # 4 parallel workers → out/frames, then encode → out/video.mp4
+```
+
 ## What's here
 
 | path | what it is |
