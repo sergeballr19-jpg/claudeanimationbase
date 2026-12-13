@@ -72,12 +72,18 @@ const browser = await puppeteer.launch({
   executablePath: CHROME, headless: true, protocolTimeout: 0,
   args: [...sandbox, '--allow-file-access-from-files', '--ignore-gpu-blocklist', ...gpu, '--enable-gpu-rasterization', '--window-size=1920,1920', '--disable-renderer-backgrounding', '--disable-background-timer-throttling']
 });
+let openChain = Promise.resolve();
+const lock = () => { let r; const p = new Promise(ok => r = ok), prev = openChain; openChain = prev.then(() => p); return prev.then(() => r); };
 async function openPage(tag = '') {
   const page = await browser.newPage();
   page.on('console', m => { if (['error', 'warn'].includes(m.type())) console.log(`[page${tag}]`, m.text()); });
   page.on('pageerror', e => console.log(`[page error${tag}]`, e.message));
-  await page.goto(pathToFileURL(resolve('studio.html')).href + '?render', { waitUntil: 'networkidle0' });
-  await page.waitForFunction('window.ready === true', { timeout: 60000 });
+  // 'load', not 'networkidle0': the web-font request can hang behind a proxy, and the page itself sets window.ready.
+  // Pages open one at a time (openLock): several software-GL pages starting at once can starve each other past the timeout.
+  const release = await lock(); try {
+    await page.goto(pathToFileURL(resolve('studio.html')).href + '?render', { waitUntil: 'load', timeout: 180000 });
+    await page.waitForFunction('window.ready === true', { timeout: 180000 });
+  } finally { release(); }
   if (args.loop) {
     const ok = await page.evaluate(name => { if (!LOOPS[name]) return false; window.LOOP = LOOPS[name]; return true; }, args.loop);
     if (!ok) { console.error(`no loop named "${args.loop}"`); process.exit(1); }

@@ -278,7 +278,7 @@ async function setup() {
   brush.scaleBrushes(5); defineBrushes();
   paperG = makePaper(); grainC = makeGrain(); glowTex = makeGlowTex(); letG = createGraphics(W, H); letG.pixelDensity(1);
   outC = document.getElementById('out'); outC.width = W; outC.height = H; outC.style.aspectRatio = W + ' / ' + H; outX = outC.getContext('2d');
-  await document.fonts.load('100px "Permanent Marker"');
+  await Promise.race([document.fonts.load('100px "Permanent Marker"').catch(() => {}), new Promise(r => setTimeout(r, 5000))]);   // don't hang offline
   window.ready = true;
   if (!location.search.includes('render')) devUI();
 }
