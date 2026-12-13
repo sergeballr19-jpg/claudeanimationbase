@@ -44,7 +44,7 @@ Psychologischer Kern: deaktivierende Bindungsstrategien (vermeidende Bindung, Mi
 
 ```bash
 python tools/assemble.py audio/narr_words.json # schneidet die zwei Sprecher-Takes zum Dialog → audio/voice.wav + src/timeline.json
-python tools/mix.py                              # Score + SFX, geduckt unter der Stimme → audio/mix.wav
+python tools/mix.py                              # Stimme + SFX, ohne Hintergrundmusik (MUSIC=1 für Score) → audio/mix.wav
 ffmpeg -i audio/mix.wav -af loudnorm=I=-14:TP=-1.2 audio/mix_n.wav && mv audio/mix_n.wav audio/mix.wav
 node render.mjs --sheet=1,5,12 --out=out/sheet.jpg  # Kontaktbogen zum Prüfen
 node render.mjs --out=out/tiktok.mp4                # Video (~2,5 min)

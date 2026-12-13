@@ -1,6 +1,7 @@
 """Procedural score + SFX, ducked under the dialogue → audio/mix.wav.
 Everything is placed from src/timeline.json, so it follows the voice take."""
-import json, wave, numpy as np
+import json, os, wave, numpy as np
+MUSIC = os.environ.get("MUSIC", "0") == "1"  # background score off by default (MUSIC=1 to bring it back)
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent; SR = 48000
 TL = json.load(open(ROOT / "src/timeline.json"))
@@ -53,6 +54,7 @@ while tb < dur:
     tb += bar * 2; k += 1
 # the score breathes in at the start and swells at the end
 music *= np.clip(t / .8, 0, 1) * (1 + .5 * np.clip((t - turn) / 6, 0, 1))
+if not MUSIC: music[:] = 0
 # heartbeat under the alarm sections
 def thump(): n = int(.18 * SR); tt = np.arange(n) / SR; return np.sin(2 * np.pi * (55 + 40 * np.exp(-tt * 30)) * tt) * np.exp(-tt * 18)
 for a, b in [(L["N3"]["start"], L["N4"]["start"]), (wd("N5", "an"), L["N5"]["end"]), (wd("N7", "je"), L["N7"]["end"])]:
