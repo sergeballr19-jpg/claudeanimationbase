@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Warum stößt du sie weg? · TikTok</title>
+<style>html,body{margin:0;background:#05030f;color:#ddd;font:14px Inter,sans-serif}#wrap{display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px}
+canvas{height:86vh;aspect-ratio:9/16;background:#000}input{width:min(48vh,90vw)}</style></head>
+<body><div id="wrap"><canvas id="c" width="1080" height="1920"></canvas><input id="s" type="range" min="0" max="65" step="0.01" value="0"><span id="l"></span></div>
+<script src="src/timeline.js"></script><script src="src/lib.js"></script><script src="src/scenes.js"></script><script src="src/main.js"></script>
+<script>
+// preview: ?t=12.3 for a still, otherwise plays in real time with the scrubber (render.mjs drives renderAt directly)
+if (!navigator.webdriver) ready.then(() => {
+  const s = document.getElementById('s'), l = document.getElementById('l'); s.max = DURATION;
+  const q = new URLSearchParams(location.search); let t0 = performance.now() / 1000 - (+q.get('t') || 0), drag = false;
+  s.oninput = () => { drag = true; t0 = performance.now() / 1000 - +s.value; renderAt(+s.value); };
+  s.onchange = () => drag = false;
+  (function loop() { const t = (performance.now() / 1000 - t0) % DURATION; if (!drag) { s.value = t; renderAt(t); } l.textContent = t.toFixed(2) + ' s'; requestAnimationFrame(loop); })();
+});
+</script></body></html>
