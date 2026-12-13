@@ -39,3 +39,7 @@ On Linux, `render.mjs` starts Chrome with `--no-sandbox` (Ubuntu 23.10+ blocks C
 | [src/scenes/](src/scenes/) | Your video goes here (the demo is an example) |
 | [render.mjs](render.mjs) | Headless renderer: contact sheets, frame strips, crops, stills, MP4 |
 | [docs/](docs/) | Model sheets: [emotions](docs/emotions.jpg) (also [animated](docs/emotions.webp)) and [views, motion and hats](docs/views.jpg) |
+
+## Video skills
+
+`.claude/skills/` holds four skills that Claude Code loads automatically in this repository: `ffmpeg-skill` (editing, captions, TikTok/Reels/Shorts exports), `shorts-clipper` (long video → several shorts), `whisper-transcribe` (transcripts and subtitle files) and `clawd-animation` (this kit as a skill). Uploadable ZIPs for claude.ai and a German guide are in [claude-skills/](claude-skills/README.md).
