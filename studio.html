@@ -24,12 +24,14 @@
 <!-- engine -->
 <script src="src/config.js"></script>
 <script src="src/core.js"></script>
+<script>{ const o = document.getElementById('out'); o.width = W; o.height = H; o.style.aspectRatio = W + ' / ' + H; if (H > W) { o.style.width = 'auto'; o.style.height = '88vh'; } }</script>
 <script src="src/clawd.js"></script>
 <script src="src/timeline.js"></script>
 <!-- reference sheets (standalone loops) -->
 <script src="src/sheets.js"></script>
 <!-- your video: add a script per scene file, in order -->
-<script src="src/scenes/demo.js"></script>
+<script src="src/scenes/pose_data.js"></script>
+<script src="src/scenes/heimersheim.js"></script>
 <script>
   // Open studio.html?loop=emotions (or views) to scrub a standalone loop instead of the video.
   const q = new URLSearchParams(location.search).get('loop'); if (q && LOOPS[q]) window.LOOP = LOOPS[q];
