@@ -36,7 +36,7 @@ function playwrightChromes() {
 }
 const CHROME = CHROMES.find(p => p && existsSync(p));
 if (!CHROME) { console.error('Chrome not found: pass --chrome=<path> or set CHROME_PATH'); process.exit(1); }
-const fps = +(args.fps || 24), FRAMES_DIR = 'out/frames';
+const fps = +(args.fps || 24), FRAMES_DIR = args['frames-dir'] || 'out/frames';
 // H.264 settings every MP4 gets: plays on phones and uploads cleanly to TikTok / Reels / Shorts (High profile, 4:2:0,
 // moov atom up front). --size=1080x1920 scales and pads to that exact size if the canvas differs (PROJECT.width/height).
 const size = args.size ? String(args.size).split('x').map(Number) : null;
@@ -68,14 +68,15 @@ const gpu = args['soft-gl'] ? ['--use-angle=swiftshader', '--enable-unsafe-swift
   : process.platform === 'win32' ? ['--use-angle=d3d11'] : process.platform === 'darwin' ? ['--use-angle=metal'] : ['--use-gl=angle'];
 // Ubuntu 23.10+ blocks Chrome's user-namespace sandbox; headless rendering of local files doesn't need it.
 const sandbox = process.platform === 'linux' ? ['--no-sandbox'] : [];
-const browser = await puppeteer.launch({
+const launch = () => puppeteer.launch({
   executablePath: CHROME, headless: true, protocolTimeout: 0,
   args: [...sandbox, '--allow-file-access-from-files', '--ignore-gpu-blocklist', ...gpu, '--enable-gpu-rasterization', '--window-size=1920,1920', '--disable-renderer-backgrounding', '--disable-background-timer-throttling']
 });
+const browser = await launch(), extraBrowsers = [];
 let openChain = Promise.resolve();
 const lock = () => { let r; const p = new Promise(ok => r = ok), prev = openChain; openChain = prev.then(() => p); return prev.then(() => r); };
-async function openPage(tag = '') {
-  const page = await browser.newPage();
+async function openPage(tag = '', br = browser) {
+  const page = await br.newPage();
   page.on('console', m => { if (['error', 'warn'].includes(m.type())) console.log(`[page${tag}]`, m.text()); });
   page.on('pageerror', e => console.log(`[page error${tag}]`, e.message));
   // 'load', not 'networkidle0': the web-font request can hang behind a proxy, and the page itself sets window.ready.
@@ -135,7 +136,10 @@ if (args.sheet || args.strip) {
   console.log(`${todo.length} frames to render (${last - first + 1 - todo.length} already done), ${workers} workers`);
   let next = 0, done = 0; const start = Date.now();
   await Promise.all(Array.from({ length: workers }, async (_, w) => {
-    const page = await openPage('#' + w);
+    // --shared-browser: all workers as tabs of one Chrome. By default each worker after the first gets its own Chrome:
+    // tabs share one GPU process, so with software GL (--soft-gl) their WebGL work runs one at a time.
+    const br = w && !args['shared-browser'] ? await launch() : browser; if (br !== browser) extraBrowsers.push(br);
+    const page = await openPage('#' + w, br);
     while (next < todo.length) {
       const i = todo[next++], f = `${FRAMES_DIR}/f${String(i).padStart(5, '0')}.jpg`;
       const buf = await frameOf(page, i / fps, 'image/jpeg', .94);
@@ -166,4 +170,4 @@ if (args.sheet || args.strip) {
 } else {
   console.log('nothing to do: see the usage notes at the top of render.mjs');
 }
-await browser.close();
+await Promise.all([browser, ...extraBrowsers].map(b => b.close()));
