@@ -1,2 +1,4 @@
 node_modules
 out/
+reels/*/mix.wav
+reels/*/premix.wav

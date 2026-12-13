@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Reel</title>
+<style>
+  @font-face { font-family: 'M'; font-weight: 600; src: url(fonts/montserrat-latin-600-normal.woff2); }
+  @font-face { font-family: 'M'; font-weight: 700; src: url(fonts/montserrat-latin-700-normal.woff2); }
+  @font-face { font-family: 'M'; font-weight: 800; src: url(fonts/montserrat-latin-800-normal.woff2); }
+  @font-face { font-family: 'M'; font-weight: 900; src: url(fonts/montserrat-latin-900-normal.woff2); }
+  html, body { margin: 0; background: #000; }
+  canvas { display: block; height: 100vh; margin: 0 auto; }
+  #ui { position: fixed; bottom: 8px; left: 8px; right: 8px; }
+  #ui input { width: 100%; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1512"></canvas>
+<div id="ui"><input id="scrub" type="range" min="0" max="60" step="0.0333" value="0"></div>
+<script>
+// index.html?reel=geld[&t=12.3]   (serve the folder over http, e.g. `npx serve` or the renderer)
+const q = new URLSearchParams(location.search);
+const reel = q.get('reel') || 'motivation';
+const load = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.body.appendChild(s); });
+(async () => {
+  window.WORDS = await (await fetch(`${reel}/words.json`)).json();
+  const meta = await (await fetch(`${reel}/meta.json`)).json();
+  await load('engine.js');
+  REEL.duration = meta.duration;
+  await load(`${reel}/scene.js`);
+  await document.fonts.load('900 40px M'); await document.fonts.load('800 40px M'); await document.fonts.load('700 40px M'); await document.fonts.ready;
+  window.CUE_LIST = CUES.map(c => [+c[0].toFixed(3), c[1], c[2]]);
+  window.READY = true;
+  if (q.has('render')) { document.getElementById('ui').remove(); return; }
+  const s = document.getElementById('scrub'); s.max = REEL.duration;
+  const go = () => drawFrame(+s.value);
+  s.addEventListener('input', go); s.value = q.get('t') || 0; go();
+})();
+</script>
+</body>
+</html>
