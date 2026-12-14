@@ -4,8 +4,8 @@ import path from 'path';
 const args=Object.fromEntries(process.argv.slice(2).map(a=>a.replace(/^--/,'').split('=')));
 const FPS=30, DUR=+(args.dur||25);
 const b=await chromium.launch();
-const p=await b.newPage({viewport:{width:1080,height:1920},deviceScaleFactor:1});
-await p.goto('file://'+path.resolve('ad.html'));
+const p=await b.newPage({viewport:{width:+(args.w||1080),height:+(args.h||1920)},deviceScaleFactor:1});
+await p.goto('file://'+path.resolve(args.html||'ad.html'));
 await p.evaluate(()=>document.fonts.ready);
 await p.waitForTimeout(300);
 if(args.stills){
