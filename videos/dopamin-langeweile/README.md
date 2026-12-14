@@ -1,7 +1,7 @@
 # Warum fühlt sich plötzlich alles langweilig an?
 
-54 s, 1000 × 1400 (5:7 Hochformat), 30 fps, mit deutscher Sprecherstimme. Bild in `dopamin.html` gezeichnet (Canvas 2D, keine Assets), Musik und Effekte per Web Audio synthetisiert.
-Neu rendern: `./build.sh` (Bild + Musik rendern, Stimme `voice.wav` darübermischen; braucht Playwright + ffmpeg).
+54 s, 1000 × 1400 (5:7 Hochformat), 30 fps, mit deutscher Sprecherstimme. Bild in `dopamin.html` gezeichnet (Canvas 2D, keine Assets), Soundeffekte per Web Audio synthetisiert (Hintergrundmusik aus: `MUSIC = false` in `dopamin.html`).
+Neu rendern: `./build.sh` (Bild + Effekte rendern, Stimme `voice.wav` darübermischen; braucht Playwright + ffmpeg).
 
 ## Stimme
 `voice.wav`: lokal mit [Piper](https://github.com/rhasspy/piper) und der freien Stimme `de_DE-thorsten-high` (CC0) erzeugt, Satz für Satz (Text in `voice-lines.json`).

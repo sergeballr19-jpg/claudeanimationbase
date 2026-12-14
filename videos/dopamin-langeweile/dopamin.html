@@ -727,6 +727,7 @@ function draw(frame) {
 }
 
 // ---------- Soundtrack (Web Audio, synthetisiert) ----------
+const MUSIC = false;   // Hintergrundmusik aus: nur Soundeffekte (die Stimme kommt aus voice.wav)
 function SCORE(ac) {
   const out = ac.createGain(); out.gain.value = .8; out.connect(ac.destination);
   const comp = ac.createDynamicsCompressor(); comp.connect(out);
@@ -736,7 +737,7 @@ function SCORE(ac) {
   const chords = [[220, 261.63, 329.63], [174.61, 220, 261.63], [261.63, 329.63, 392], [196, 246.94, 293.66]], bass = [110, 87.31, 130.81, 98];
   const padBus = ac.createBiquadFilter(); padBus.type = 'lowpass'; padBus.frequency.value = 1400; const padG = ac.createGain(); padG.gain.value = .5; padBus.connect(padG).connect(comp);
   const NB = Math.ceil(DUR / 2);
-  for (let bar = 0; bar < NB; bar++) {
+  if (MUSIC) for (let bar = 0; bar < NB; bar++) {
     const t = bar * 2, ch = chords[bar % 4], last = bar === NB - 1;
     const chord = last ? [261.63, 329.63, 392, 523.25] : ch;
     for (const f of chord) for (const det of [-6, 6]) { const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = det; const g = ac.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.035, t + .4); g.gain.setValueAtTime(.035, t + 1.7); g.gain.linearRampToValueAtTime(0, t + (last ? 2.0 : 2.1)); o.connect(g).connect(padBus); o.start(t); o.stop(t + 2.2); }
