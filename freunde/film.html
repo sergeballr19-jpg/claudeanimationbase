@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{overflow:hidden;background:#04050a}
+body{font-family:"Inter Display","Inter",sans-serif;-webkit-font-smoothing:antialiased;color:#fff}
+#stage{position:relative;overflow:hidden;background:#04050a}
+canvas{position:absolute;left:0;top:0}
+#txt{position:absolute;inset:0}
+.cap{position:absolute;left:0;top:0;white-space:nowrap;text-align:center;font-weight:700;letter-spacing:-0.01em;will-change:transform,opacity,filter}
+.w{display:inline-block;margin:0 .14em}
+.gold{background:linear-gradient(100deg,#B8862F 0%,#F6D488 30%,#FFF6DC 48%,#F6D488 62%,#B8862F 100%);background-size:250% 100%;-webkit-background-clip:text;color:transparent}
+.name{position:absolute;left:0;top:0;white-space:nowrap;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#FFF1D6;text-shadow:0 0 24px rgba(255,200,110,.55)}
+</style></head>
+<body><div id="stage">
+<canvas id="c"></canvas>
+<div id="txt"></div>
+<canvas id="post"></canvas>
+</div>
+<script>
+// ---------- setup ----------
+const q=new URLSearchParams(location.search);
+const W=+(q.get('w')||1920), H=+(q.get('h')||1080), PORT=H>W;
+const U=Math.min(W,H)/1080;
+const stage=document.getElementById('stage');stage.style.width=W+'px';stage.style.height=H+'px';
+document.body.style.width=W+'px';document.body.style.height=H+'px';
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');cv.width=W;cv.height=H;
+const pv=document.getElementById('post'),pctx=pv.getContext('2d');pv.width=W;pv.height=H;
+const TXT=document.getElementById('txt');
+
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const P=(t,a,d)=>cl((t-a)/d);
+const eo=x=>1-Math.pow(1-x,3), eo5=x=>1-Math.pow(1-x,5), ei=x=>x*x*x;
+const eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const lerp=(a,b,x)=>a+(b-a)*x;
+const spr=(s,f=14,d=7)=>s<=0?0:1-Math.exp(-d*s)*Math.cos(f*s);
+const hash=i=>{let x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)};
+const CX=W/2, CY=H/2;
+
+// ---------- captions ----------
+// each: id, html (words with data-t), x,y, size, t1 (out time)
+function mk(html,size,cls=''){const d=document.createElement('div');d.className='cap '+cls;d.style.fontSize=size*U+'px';d.innerHTML=html;TXT.appendChild(d);return d}
+function w(t,s,cls=''){return `<span class="w ${cls}" data-t="${t}">${s}</span>`}
+const S=PORT?1:1; // font scale hook
+const caps=[
+ {el:mk(w(0.05,'Warum'),PORT?64:60,''),x:CX,y:PORT?H*.17:H*.2,out:3.85,col:'rgba(255,255,255,.75)'},
+ {el:mk(w(4.2,'früher')+w(4.64,'oder')+w(4.85,'später'),PORT?58:52),x:CX,y:PORT?CY-40:CY-30,out:6.35,col:'rgba(255,255,255,.7)'},
+ {el:mk(w(5.29,'MILLIONÄRE','gold'),PORT?150:180),x:CX,y:PORT?CY+110:CY+120,out:6.35,big:1,ls:'.05em',weight:900},
+ {el:mk(w(5.87,'werden.'),PORT?58:52),x:CX,y:PORT?CY+250:CY+260,out:6.35,col:'rgba(255,255,255,.7)'},
+ {el:mk(w(6.56,'Fünf')+w(6.85,'Freunde.'),PORT?92:84),x:CX,y:PORT?H*.74:H*.86,out:7.62},
+ {el:mk(w(7.73,'Ein')+w(8.02,'Ziel.','gold'),PORT?110:96),x:CX,y:PORT?H*.74:H*.86,out:8.62},
+ {el:mk(w(8.75,'Jahrelanger'),PORT?80:72),x:CX,y:PORT?H*.66:H*.72,out:10.25,col:'rgba(255,255,255,.8)'},
+ {el:mk(w(9.33,'Zusammenhalt.','gold'),PORT?118:120),x:CX,y:PORT?H*.66+120:H*.72+110,out:10.25,weight:900},
+ {el:mk(w(10.35,'Große')+w(10.78,'Träume.','gold'),PORT?110:110),x:CX,y:PORT?H*.76:H*.82,out:11.5,weight:900},
+ {el:mk(w(11.65,'Während')+w(11.95,'andere')+w(12.31,'aufgeben,'),PORT?66:64),x:CX,y:PORT?H*.73:H*.8,out:12.78,col:'rgba(200,205,215,.75)'},
+ {el:mk(w(12.82,'motivieren')+w(13.36,'sie')+w(13.47,'sich'),PORT?72:68),x:CX,y:PORT?H*.73:H*.78,out:14.42},
+ {el:mk(w(13.65,'gegenseitig.','gold'),PORT?118:110),x:CX,y:PORT?H*.73+110:H*.78+100,out:14.42,weight:900},
+ {el:mk(w(14.59,'Sie')+w(14.76,'wachsen')+w(15.04,'zusammen'),PORT?74:70),x:CX,y:PORT?H*.17:H*.16,out:17.05},
+ {el:mk(w(15.55,'und')+w(15.69,'bauen')+w(15.95,'an')+w(16.07,'ihrer')+w(16.31,'Zukunft.','gold'),PORT?74:70),x:CX,y:PORT?H*.17+100:H*.16+90,out:17.05},
+ {el:mk(w(17.24,'Sie')+w(17.29,'wollen')+w(17.51,'nicht'),PORT?72:66),x:CX,y:PORT?H*.68:H*.72,out:19.0,col:'rgba(255,255,255,.8)'},
+ {el:mk(w(17.84,'alleine','gold')+w(18.2,'reich')+w(18.49,'werden.'),PORT?96:90),x:CX,y:PORT?H*.68+105:H*.72+95,out:19.0},
+ {el:mk(w(19.15,'Sie')+w(19.33,'wollen')+w(19.58,'es'),PORT?70:62),x:CX,y:PORT?H*.67:H*.67,out:99,col:'rgba(255,255,255,.85)'},
+ {el:mk(w(19.73,'GEMEINSAM','gold'),PORT?136:190),x:CX,y:PORT?H*.67+150:H*.67+150,out:99,weight:900,ls:'.06em'},
+ {el:mk(w(20.35,'schaffen.'),PORT?70:62),x:CX,y:PORT?H*.67+290:H*.67+280,out:99,col:'rgba(255,255,255,.85)'},
+];
+caps.forEach(c=>{if(c.col)c.el.style.color=c.col;if(c.weight)c.el.style.fontWeight=c.weight;if(c.ls)c.el.style.letterSpacing=c.ls;});
+const NAMES=['Serge','David','Leart','Henry','Jon'], NT=[0.42,1.22,2.02,2.75,3.33];
+const nameEls=NAMES.map(n=>{const d=document.createElement('div');d.className='name';d.textContent=n;d.style.fontSize=(PORT?60:50)*U+'px';TXT.appendChild(d);return d});
+// final circle of names
+const ringEls=NAMES.map(n=>{const d=document.createElement('div');d.className='name';d.textContent=n;d.style.fontSize=(PORT?40:34)*U+'px';d.style.letterSpacing='.2em';TXT.appendChild(d);return d});
+
+function place(el,x,y,s,o,b){
+  el.style.transform=`translate(${x}px,${y}px) translate(-50%,-50%) scale(${s})`;
+  el.style.opacity=o;el.style.filter=b>.05?`blur(${b}px)`:'none';el.style.visibility=o<=.001?'hidden':'visible';
+}
+function words(el,t,dur=.45){
+  el.querySelectorAll('.w').forEach(w=>{
+    const k=eo(P(t,+w.dataset.t,dur));
+    w.style.opacity=k;w.style.filter=k<.99?`blur(${(1-k)*20*U}px)`:'none';
+    w.style.transform=`translateY(${(1-k)*40*U}px) scale(${.9+.1*k})`;
+  });
+}
+
+// ---------- layouts for the five friends ----------
+const pent=(i,R,cx,cy,rot=0)=>{const a=-Math.PI/2+i*2*Math.PI/5+rot;return [cx+Math.cos(a)*R,cy+Math.sin(a)*R]};
+function L(name,i,t){
+  switch(name){
+    case 'intro': return PORT?[CX+(i%2?1:-1)*0+0, CY-520+i*240]:[CX+(i-2)*340, CY-10];
+    case 'row':   return [CX+(i-2)*(PORT?110:130), PORT?CY-170:CY-170];
+    case 'pent':  return pent(i,PORT?300:250,CX,PORT?CY-200:CY-90,t*.08);
+    case 'march': {const p=pent(i,PORT?95:85,0,0,t*.6);return [CX+p[0],(PORT?CY-200:CY-120)+p[1]+Math.sin(t*5+i)*6]}
+    case 'sky':   {const pts=[[-.34,-.08],[-.16,.06],[0,-.12],[.17,.04],[.33,-.1]];const pp=PORT?[[-.3,-.2],[.25,-.12],[-.12,0],[.3,.1],[-.2,.18]]:pts;return [CX+pp[i][0]*W*(PORT?1:.9),CY+pp[i][1]*H*(PORT?.8:1.6)-(PORT?120:80)]}
+    case 'hold':  return pent(i,PORT?230:200,CX,PORT?CY-180:CY-110,t*.25);
+    case 'rise':  {const sp=PORT?175:230;return [CX+(i-2)*sp, BASE()-pill(i,t)-28*U]}
+    case 'apart': {const pp=PORT?[[.5,.36],[.15,.18],[.85,.22],[.12,.52],[.88,.5]]:[[.5,.42],[.1,.2],[.9,.22],[.16,.7],[.84,.68]];return [pp[i][0]*W,pp[i][1]*H]}
+    case 'merge': return [CX,PORT?CY-260:CY-140];
+  }
+}
+const BASE=()=>PORT?H*.78:H*.86;
+function pill(i,t){ // pillar height under each friend, they grow together, block by block
+  const k=P(t,14.65,2.2), steps=Math.floor(k*9+i*0.0);
+  const maxH=(PORT?620:520)*U*(0.55+0.45*(1-Math.abs(i-2)/2.5));
+  const blocks=Math.min(9,Math.floor(k*9.999));
+  const frac=eo(cl(k*9.999-blocks));
+  return maxH*(blocks+frac*(blocks<9?1:0))/9;
+}
+// keyframes: [time, layout]; blends over d seconds
+const KEYS=[[0,'intro',0],[3.95,'row',.7],[6.45,'pent',.55],[8.65,'march',.5],[10.3,'sky',.8],[11.55,'hold',.7],[14.5,'rise',.6],[17.15,'apart',1.1],[19.3,'merge',.45]];
+function orbPos(i,t){
+  let k=0;for(let j=0;j<KEYS.length;j++) if(t>=KEYS[j][0]) k=j;
+  const [t0,name,d]=KEYS[k];
+  const cur=L(name,i,t);
+  if(k===0) return cur;
+  const prev=L(KEYS[k-1][1],i,t);
+  const x=eio(P(t,t0+i*0.03,d));
+  return [lerp(prev[0],cur[0],x),lerp(prev[1],cur[1],x)];
+}
+
+// ---------- drawing helpers ----------
+function glow(x,y,r,rgb,a){
+  if(a<=0||r<=0)return;
+  const g=ctx.createRadialGradient(x,y,0,x,y,r);
+  g.addColorStop(0,`rgba(${rgb},${a})`);g.addColorStop(.35,`rgba(${rgb},${a*.35})`);g.addColorStop(1,`rgba(${rgb},0)`);
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();
+}
+function orb(x,y,s,a,warm=1){
+  if(a<=0)return;
+  glow(x,y,150*U*s,'255,170,70',.22*a);
+  glow(x,y,60*U*s,'255,205,120',.7*a);
+  glow(x,y,20*U*s,'255,250,235',1*a);
+}
+function line(x1,y1,x2,y2,k,a,wd=3){
+  if(k<=0||a<=0)return;
+  const x=lerp(x1,x2,k),y=lerp(y1,y2,k);
+  ctx.lineCap='round';
+  ctx.strokeStyle=`rgba(255,180,80,${.18*a})`;ctx.lineWidth=wd*5*U;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x,y);ctx.stroke();
+  ctx.strokeStyle=`rgba(255,230,180,${.85*a})`;ctx.lineWidth=wd*U;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x,y);ctx.stroke();
+}
+function ring(x,y,s,a){ if(a<=0)return; ctx.strokeStyle=`rgba(255,215,150,${a})`;ctx.lineWidth=3*U;ctx.beginPath();ctx.arc(x,y,s,0,7);ctx.stroke(); }
+function star(x,y,r,a,rgb='255,240,210'){
+  if(a<=0)return; glow(x,y,r*3,rgb,a*.5);
+  ctx.fillStyle=`rgba(${rgb},${a})`;ctx.beginPath();
+  for(let k=0;k<8;k++){const an=k*Math.PI/4,rad=k%2?r*.22:r;ctx.lineTo(x+Math.cos(an)*rad,y+Math.sin(an)*rad);}ctx.fill();
+}
+
+// film grain tile
+const grain=document.createElement('canvas');grain.width=256;grain.height=256;
+{const g=grain.getContext('2d'),id=g.createImageData(256,256);for(let i=0;i<id.data.length;i+=4){const v=hash(i*.37)*255;id.data[i]=id.data[i+1]=id.data[i+2]=v;id.data[i+3]=255}g.putImageData(id,0,0)}
+
+// ---------- render ----------
+function render(t){
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.globalCompositeOperation='source-over';
+  // background
+  const warmth=eo(P(t,15.0,2))*(1-eio(P(t,17.1,.6)))*0.9 + eo(P(t,19.6,1.0));
+  const bg=ctx.createLinearGradient(0,0,0,H);
+  bg.addColorStop(0,`rgb(${4+10*warmth|0},${5+6*warmth|0},${12+4*warmth|0})`);
+  bg.addColorStop(1,`rgb(${8+70*warmth|0},${8+34*warmth|0},${16+8*warmth|0})`);
+  ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+
+  // camera: slow push + shake on hits
+  const hits=[5.29,6.45,8.65,11.55,14.5,19.73];
+  let sh=0;hits.forEach(h=>{if(t>h)sh+=Math.exp(-(t-h)*9)*14*U});
+  const sx=Math.sin(t*61)*sh, sy=Math.cos(t*47)*sh;
+  const zoom=1+.03*Math.sin(t*.4)+ (t<6.4?.05*t/6.4:0) + (t>19.3?.06*P(t,19.3,2.6):0);
+  ctx.setTransform(zoom,0,0,zoom,CX*(1-zoom)+sx,CY*(1-zoom)+sy);
+  ctx.globalCompositeOperation='lighter';
+
+  // ambient gold dust (always), rising
+  for(let i=0;i<90;i++){
+    const sp=10+hash(i+3)*35, y=((hash(i+1)*(H+200)-t*sp*U)%(H+200)+H+200)%(H+200)-100;
+    const x=hash(i)*W+Math.sin(t*.5+i)*20*U, a=(.15+.35*hash(i+5))*(.5+.5*Math.sin(t*2+i));
+    glow(x,y,(3+hash(i+7)*5)*U,'255,200,120',a);
+  }
+
+  // --- S3 background: timeline ticks passing (years) ---
+  {const a=P(t,8.6,.3)*(1-P(t,10.2,.3)); if(a>0){
+    const y=PORT?CY-200:CY-120, off=(t-8.6)*900*U;
+    line(0,y,W,y,1,a*.5,1.5);
+    for(let k=-2;k<30;k++){const x=((k*160*U-off)%(W+320*U)+W+320*U)%(W+320*U)-160*U;
+      ctx.fillStyle=`rgba(255,220,160,${.5*a})`;ctx.fillRect(x-1.5*U,y-(k%4?14:30)*U,3*U,(k%4?28:60)*U);}
+  }}
+  // --- S3b sky: stars + constellation ---
+  {const a=P(t,10.2,.4)*(1-P(t,11.45,.3)); if(a>0){
+    for(let i=0;i<160;i++){star(hash(i+200)*W,hash(i+300)*H*.85,(1+hash(i+400)*2.5)*U,a*(.3+.7*Math.abs(Math.sin(t*2+i))),'235,235,255')}
+    const sh=P(t,10.6,.7); if(sh>0&&sh<1){const x=lerp(W*.9,W*.4,sh),y=lerp(H*.08,H*.3,sh);line(x+200*U,y-90*U,x,y,1,a*(1-sh),2);glow(x,y,30*U,'255,255,255',a)}
+  }}
+  // --- S4: others giving up (grey particles falling away) ---
+  {const a=P(t,11.5,.3)*(1-P(t,14.45,.2)); if(a>0){
+    for(let i=0;i<70;i++){
+      const x0=hash(i+500)*W, y0=hash(i+600)*H*.9;
+      const fall=Math.max(0,t-11.8-hash(i+700)*1.0);
+      const y=y0+fall*fall*420*U, o=a*(1-cl(fall/1.1))*.7;
+      glow(x0,y,26*U,'150,160,180',o*.5);glow(x0,y,6*U,'210,215,225',o);
+    }
+  }}
+  // --- S5: pillars (building the future) + horizon sunrise ---
+  {const a=P(t,14.5,.3)*(1-P(t,17.1,.5)); if(a>0){
+    const base=BASE();
+    glow(CX,base,W*.7,'255,150,60',.35*a*eo(P(t,15,1.5)));
+    line(0,base,W,base,1,a*.8,1.5);
+    for(let i=0;i<5;i++){const [x]=L('rise',i,t);const h=pill(i,t),bw=(PORT?120:150)*U;
+      ctx.globalCompositeOperation='source-over';
+      const g=ctx.createLinearGradient(0,base-h,0,base);g.addColorStop(0,`rgba(255,205,120,${.85*a})`);g.addColorStop(1,`rgba(140,80,20,${.25*a})`);
+      ctx.fillStyle=g;ctx.fillRect(x-bw/2,base-h,bw,h);
+      ctx.strokeStyle=`rgba(20,12,4,${.6*a})`;ctx.lineWidth=2*U;
+      for(let b=1;b<9;b++){const yy=base-b*h/ (h>0?Math.max(1,Math.round(h/((PORT?620:520)*U*(0.55+0.45*(1-Math.abs(i-2)/2.5))/9))):1);}
+      const bh=(PORT?620:520)*U*(0.55+0.45*(1-Math.abs(i-2)/2.5))/9;
+      for(let yy=base-bh;yy>base-h;yy-=bh){ctx.beginPath();ctx.moveTo(x-bw/2,yy);ctx.lineTo(x+bw/2,yy);ctx.stroke();}
+      ctx.globalCompositeOperation='lighter';
+      glow(x,base-h,bw*.9,'255,210,130',.35*a);
+    }
+  }}
+
+  // --- the five friends ---
+  const pos=[0,1,2,3,4].map(i=>orbPos(i,t));
+  // connections
+  const netA=P(t,6.6,.2)*(1-P(t,17.15,.6)) + P(t,19.2,.2)*(1-P(t,19.8,.2));
+  if(netA>0){
+    for(let i=0;i<5;i++){
+      const j=(i+1)%5, j2=(i+2)%5;
+      const k1=eo(P(t,6.6+i*.18,.45)), k2=eo(P(t,7.2+i*.12,.45));
+      line(pos[i][0],pos[i][1],pos[j][0],pos[j][1],k1,netA*.9,2.5);
+      line(pos[i][0],pos[i][1],pos[j2][0],pos[j2][1],k2,netA*.45,1.5);
+    }
+  }
+  // "Ein Ziel": center star with spokes
+  {const a=P(t,7.73,.3)*(1-P(t,8.65,.2)); if(a>0){
+    const c=L('pent',0,t), cx=CX, cy=PORT?CY-200:CY-90;
+    for(let i=0;i<5;i++) line(pos[i][0],pos[i][1],cx,cy,eo(P(t,7.75+i*.05,.35)),a*.8,2);
+    star(cx,cy,(40+10*Math.sin(t*6))*U*eo(P(t,8.0,.3)),a,'255,240,200');glow(cx,cy,260*U,'255,190,90',.5*a*eo(P(t,8.0,.3)));
+  }}
+  // energy pulses between friends (motivating each other)
+  {const a=P(t,12.8,.2)*(1-P(t,14.45,.15)); if(a>0){
+    for(let i=0;i<5;i++)for(const j of [(i+1)%5,(i+2)%5]){
+      const ph=((t-12.8)*1.6+i*.37+j*.13)%1;
+      const x=lerp(pos[i][0],pos[j][0],ph),y=lerp(pos[i][1],pos[j][1],ph);
+      glow(x,y,34*U,'255,230,160',a*.9);glow(x,y,8*U,'255,255,255',a);
+    }
+    for(let i=0;i<5;i++){const ph=((t-12.8)*1.3+i*.2)%1;ring(pos[i][0],pos[i][1],(30+ph*90)*U,a*(1-ph)*.7)}
+  }}
+  // orbs
+  for(let i=0;i<5;i++){
+    const [x,y]=pos[i];
+    let a=t<NT[i]?0:1, s=1;
+    if(t<4) { const k=t-NT[i]; s=k>0?1+1.4*Math.exp(-k*5):0; }      // ignite
+    if(t>3.95&&t<6.45) s=.7;
+    if(t>=17.15&&t<19.3){ a=lerp(1,i===0?.75:.22,eio(P(t,17.2,1.2))); s=lerp(1,.8,eio(P(t,17.2,1.2))); } // alone, dim
+    if(t>=19.3){ const m=eio(P(t,19.3,.45)); a=lerp(.4,1,m); s=1; }
+    if(t>=19.73) a*=1-eo(P(t,19.73,.25));
+    orb(x,y,s*(1+.06*Math.sin(t*3+i)),a);
+    if(t<4&&t>NT[i]) { const k=t-NT[i]; ring(x,y,(20+k*260)*U,(1-cl(k/.8))*.8); }
+  }
+  // merged light
+  {const m=P(t,19.7,.25); if(m>0){
+    const [x,y]=L('merge',0,t);
+    const pulse=1+.05*Math.sin(t*4);
+    glow(x,y,W*.9*eo(m),'255,160,60',.35);
+    glow(x,y,280*U*pulse,'255,200,120',.8);
+    glow(x,y,70*U*pulse,'255,255,240',1);
+    // rays
+    for(let k=0;k<14;k++){const an=k/14*Math.PI*2+t*.15, L2=(700+200*hash(k))*U*eo(m);
+      ctx.strokeStyle=`rgba(255,215,150,${.10*m})`;ctx.lineWidth=(30+40*hash(k+9))*U;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+Math.cos(an)*L2,y+Math.sin(an)*L2);ctx.stroke();}
+    if(t<21) for(let k=0;k<40;k++){const an=hash(k+50)*7,s=(t-19.73);const r=s*(300+500*hash(k+60))*U;star(x+Math.cos(an)*r,y+Math.sin(an)*r,(6+8*hash(k))*U,(1-cl(s/1.2)),'255,225,160')}
+  }}
+  // MILLIONÄRE gold burst
+  if(t>5.29&&t<6.6){const s=t-5.29;for(let k=0;k<50;k++){const an=-Math.PI/2+(hash(k+90)-.5)*2.4,v=(200+600*hash(k+91))*U;star(CX+Math.cos(an)*v*eo(cl(s/1)),(PORT?CY+110:CY+120)+Math.sin(an)*v*eo(cl(s/1))+s*s*200*U,(5+9*hash(k))*U,1-cl(s/1.2),'255,215,140')}}
+
+  // ---------- flashes (transitions) ----------
+  ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='lighter';
+  [[6.45,.75],[8.65,.6],[11.55,.5],[14.5,.6],[19.73,1]].forEach(([h,s])=>{const a=(t>h-.08?Math.exp(-Math.max(0,t-h)*7)*cl((t-h+.08)/.08):0)*s; if(a>0){ctx.fillStyle=`rgba(255,226,180,${a})`;ctx.fillRect(0,0,W,H);}});
+  ctx.globalCompositeOperation='source-over';
+  // dip to black before "alone"
+  {const a=Math.sin(Math.PI*P(t,16.95,.45))*.85; if(a>0){ctx.fillStyle=`rgba(0,0,0,${a})`;ctx.fillRect(0,0,W,H);}}
+  // fade in from black
+  if(t<.5){ctx.fillStyle=`rgba(0,0,0,${1-t/.5})`;ctx.fillRect(0,0,W,H);}
+
+  // ---------- text ----------
+  const tsx=sx*.6, tsy=sy*.6;
+  caps.forEach(c=>{
+    const show=t>=+c.el.querySelector('.w').dataset.t-.01;
+    const ex=eio(P(t,c.out,.3));
+    words(c.el,t);
+    let s=1; if(c.big){const k=spr(t-5.29,11,6);s=.75+.25*k}
+    if(c.el.querySelector('.gold')) c.el.querySelectorAll('.gold').forEach(g=>g.style.backgroundPosition=`${100-((t*40)%250)}% 0`);
+    place(c.el,c.x+tsx,c.y+tsy-ex*30*U,s*(1+ex*.08),show?1-ex:0,ex*24*U);
+  });
+  NAMES.forEach((n,i)=>{
+    const [x,y]=pos[i]; const k=eo(P(t,NT[i]+.02,.45)), ex=eio(P(t,3.8,.35));
+    const dy=PORT?0:80*U, dx=PORT?0:0;
+    place(nameEls[i],x+dx+tsx,y+(PORT?78*U:dy)+tsy+(1-k)*30*U,1,k*(1-ex),(1-k)*16*U+ex*20*U);
+  });
+  // final ring of names around the merged light
+  NAMES.forEach((n,i)=>{
+    const k=eo(P(t,20.1+i*.12,.6));const [mx,my]=L('merge',0,t);
+    const an=-Math.PI/2+i*2*Math.PI/5+t*.05, R=(PORT?300:330)*U;
+    place(ringEls[i],mx+Math.cos(an)*R*(PORT?1:1.35),my+Math.sin(an)*R*.75,1,k*.85,(1-k)*12*U);
+  });
+
+  // ---------- post: grain + vignette + letterbox ----------
+  pctx.clearRect(0,0,W,H);
+  const vg=pctx.createRadialGradient(CX,CY,Math.min(W,H)*.35,CX,CY,Math.max(W,H)*.75);
+  vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.7)');pctx.fillStyle=vg;pctx.fillRect(0,0,W,H);
+  pctx.globalAlpha=.06;pctx.globalCompositeOperation='overlay';
+  const ox=-(hash(Math.floor(t*24))*256|0),oy=-(hash(Math.floor(t*24)+7)*256|0);
+  for(let x=ox;x<W;x+=256)for(let y=oy;y<H;y+=256)pctx.drawImage(grain,x,y);
+  pctx.globalAlpha=1;pctx.globalCompositeOperation='source-over';
+}
+window.render=render;
+</script></body></html>
