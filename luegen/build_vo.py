@@ -6,8 +6,8 @@ import json, subprocess, re, os
 HERE = os.path.dirname(os.path.abspath(__file__))
 TOTAL = 30.0
 # paragraph cut points in the raw take (middle of detected silences) and where each starts on the timeline
-CUTS = [0.0, 3.78, 7.44, 8.65, 10.83, 12.25, 14.07, 15.45, 16.67, 23.95, 27.59]
-OFFS = [0.05, 0.25, 0.35, 0.55, 0.65, 0.85, 0.9, 1.1, 1.4, 1.6]   # output = raw + offset
+CUTS = [0.0, 3.44, 7.62, 8.68, 10.68, 11.97, 14.12, 15.40, 16.88, 24.67, 27.77]
+OFFS = [0.05, 0.25, 0.35, 0.55, 0.65, 0.85, 0.9, 1.1, 1.35, 1.6]   # output = raw + offset
 
 raw = json.load(open(f'{HERE}/audio/words_raw.json'))['words']
 words, tag = [], False

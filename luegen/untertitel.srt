@@ -1,79 +1,79 @@
 1
-00:00:00,333 --> 00:00:01,238
-Was würde passieren,
+00:00:00,246 --> 00:00:01,316
+Digga, was wär los,
 
 2
-00:00:01,258 --> 00:00:03,275
-wenn ab morgen kein Mensch mehr lügen
+00:00:01,336 --> 00:00:03,550
+wenn ab morgen keiner mehr lügen könnte?
 
 3
-00:00:03,295 --> 00:00:04,074
-könnte?
-
-4
-00:00:04,313 --> 00:00:05,815
+00:00:03,879 --> 00:00:05,230
 Im Schnitt lügen wir ein- bis zweimal
 
-5
-00:00:05,835 --> 00:00:06,494
+4
+00:00:05,250 --> 00:00:05,873
 am Tag.
 
-6
-00:00:06,514 --> 00:00:07,249
+5
+00:00:05,893 --> 00:00:06,516
 Ab morgen:
 
-7
-00:00:07,269 --> 00:00:07,934
-null.
+6
+00:00:06,536 --> 00:00:08,011
+null. No cap.
 
-8
-00:00:08,086 --> 00:00:09,430
+7
+00:00:08,031 --> 00:00:09,244
 „Hausaufgaben gemacht?“
 
+8
+00:00:09,264 --> 00:00:10,744
+„Nö. Hab bis drei Uhr gezockt,
+
 9
-00:00:09,456 --> 00:00:11,649
-„Nein. Ich hab bis drei Uhr gezockt.“
+00:00:10,764 --> 00:00:11,344
+Bro.“
 
 10
-00:00:11,669 --> 00:00:13,285
-„Steht mir das neue Outfit?“
+00:00:11,364 --> 00:00:12,826
+„Slay ich in dem Outfit?“
 
 11
-00:00:13,362 --> 00:00:15,129
-„Du siehst aus wie ein Sofa.“
+00:00:12,846 --> 00:00:15,062
+„Ehrlich? Du siehst aus wie 'n Sofa.“
 
 12
-00:00:15,149 --> 00:00:16,747
+00:00:15,082 --> 00:00:16,509
 „Bin in fünf Minuten da!“
 
 13
-00:00:16,830 --> 00:00:18,180
-„Ich lieg noch im Bett.“
+00:00:16,529 --> 00:00:18,136
+„Lieg lowkey noch im Bett.“
 
 14
-00:00:18,299 --> 00:00:19,229
-Doch dann:
+00:00:18,332 --> 00:00:18,901
+Und dann,
 
 15
-00:00:19,249 --> 00:00:20,663
-Weil keiner mehr lügen kann,
+00:00:18,921 --> 00:00:21,151
+Plot-Twist: Weil keiner mehr lügen kann,
 
 16
-00:00:20,683 --> 00:00:22,399
+00:00:21,171 --> 00:00:22,723
 glaubt man plötzlich jedem.
 
 17
-00:00:22,419 --> 00:00:23,644
+00:00:22,743 --> 00:00:23,783
 Ein „Ich mag dich“
 
 18
-00:00:23,664 --> 00:00:25,796
-wäre auf einmal unbezahlbar.
+00:00:23,803 --> 00:00:26,243
+wär auf einmal komplett unbezahlbar.
 
 19
-00:00:25,816 --> 00:00:28,108
+00:00:26,304 --> 00:00:28,366
 Wäre die Welt dadurch besser oder schlimmer?
 
 20
-00:00:28,128 --> 00:00:29,623
-Schreib's in die Kommentare.
+00:00:28,386 --> 00:00:29,786
+Ab in die Kommentare!

@@ -29,7 +29,7 @@ function controller(c, x, y, s) { c.save(); c.translate(x, y); c.scale(s, s); rr
 // ================= 1: the truth wave (hook) =================
 function sHook(c, t) {
   const tM = T('morgen', 1), tL = T('lügen', 1);
-  const cam = { x: 0, y: kf(t, [[0, 120], [4.1, 60]]), z: kf(t, [[0, 1.5], [tM, 1.15], [4.1, .95]]) };
+  const cam = { x: 0, y: kf(t, [[0, 120], [3.8, 60]]), z: kf(t, [[0, 1.5], [tM, 1.15], [3.8, .95]]) };
   space(c, t, cam, { warm: .2 });
   camApply(c, t, cam, () => {
     // a little planet of houses, sun rising behind it ("ab morgen")
@@ -60,7 +60,7 @@ function sStat(c, t) {
     const zero = t > tN;
     const val = zero ? '0' : (t > tZ ? '1–2' : '1');
     c.save(); c.translate(0, -40); const ks = zero ? pop(t, tN, .3) : 1; c.scale(ks, ks); text(c, val, 0, 0, 220, zero ? P.mint : P.coral, { weight: 900 }); c.restore();
-    if (zero) { c.save(); c.translate(260, 60); c.rotate(-.18); const kk = pop(t, tN + .05, .25); c.scale(kk * 1.6 - (kk - 1) * .6, kk * 1.6 - (kk - 1) * .6); c.strokeStyle = P.mint; c.lineWidth = 8; rr(c, -150, -44, 300, 88, 14); c.stroke(); text(c, 'AB MORGEN', 0, 3, 42, P.mint, { weight: 900, ls: 3 }); c.restore(); }
+    if (zero) { c.save(); c.translate(260, 60); c.rotate(-.18); const kk = pop(t, tN + .05, .25); c.scale(kk * 1.6 - (kk - 1) * .6, kk * 1.6 - (kk - 1) * .6); c.strokeStyle = P.mint; c.lineWidth = 8; rr(c, -150, -44, 300, 88, 14); c.stroke(); text(c, t > T('cap') - .05 ? 'NO CAP' : 'AB MORGEN', 0, 3, 42, P.mint, { weight: 900, ls: 3 }); c.restore(); }
     c.restore();
     // tiny crowd with noses that grow, then snap back
     for (let i = 0; i < 9; i++) hero(c, -720 + i * 180, 470, .36, { t, seed: i, outfit: ['juno', 'mo', 'stranger', 'sixties', 'kid'][i % 5], curls: i % 2 === 1, look: Math.sin(i) * .5, eyes: t > tN ? 'wide' : 'open', mouth: t > tN ? 'o' : 'smile', blinkOff: false,
@@ -70,7 +70,7 @@ function sStat(c, t) {
 
 // ================= 3: school =================
 function sSchool(c, t) {
-  const tQ = T('„Hausaufgaben'), tA = T('„Nein'), tG = T('gezockt');
+  const tQ = T('„Hausaufgaben'), tA = T('„Nö'), tG = T('gezockt');
   const cam = { x: kf(t, [[7.6, 220], [tA - .2, 220], [tA + .1, -120, eio], [11.6, -150]]), y: -20, z: kf(t, [[7.6, 1.1], [tA, 1.15], [tG, 1.25], [11.6, 1.3]]) };
   space(c, t, cam, { warm: .2 });
   camApply(c, t, cam, () => {
@@ -95,7 +95,7 @@ function desk(c, x, y, w) { flat(c, cc => rr(cc, x - w / 2, y - 26, w, 34, 10), 
 
 // ================= 4: relationship: the outfit =================
 function sOutfit(c, t) {
-  const tQ = T('„Steht'), tD = T('„Du'), tS = T('Sofa');
+  const tQ = T('„Slay'), tD = T('„Ehrlich'), tS = T('Sofa');
   const cam = { x: kf(t, [[11.3, -120], [tD - .2, -120], [tD + .1, 120, eio], [tS + .2, 60], [15.0, 40]]), y: -20, z: kf(t, [[11.3, 1.2], [tD, 1.15], [tS, 1.0], [15.0, .95]]) };
   space(c, t, cam, { warm: .4 });
   camApply(c, t, cam, () => {
@@ -114,7 +114,7 @@ function sOutfit(c, t) {
 
 // ================= 5: friends: the chat that cannot lie =================
 function sFriends(c, t) {
-  const tB = T('„Bin'), tI = T('„Ich', 2), tBe = T('Bett');
+  const tB = T('„Bin'), tI = T('„Lieg'), tBe = T('Bett');
   const cam = { x: kf(t, [[14.8, 0], [17.9, 0]]), y: 0, z: kf(t, [[14.8, 1.15], [tI, 1.0], [17.9, 1.05]]) };
   space(c, t, cam);
   camApply(c, t, cam, () => {
@@ -132,7 +132,7 @@ function sFriends(c, t) {
     const truth = said(7).filter(w => w.s - .03 <= t).map(w => w.w.replace(/[„“]/g, '')).join(' ');
     const glitch = t > tI - .15 && t < tI + .1;
     if (typed && !truth) { c.save(); c.translate(glitch ? (hash(Math.floor(t * 40)) - .5) * 24 : 0, 0); rr(c, -230, -60, 460, 110, 36); fillWith(c, P.hood); text(c, typed, 0, -4, 40, P.ink, { weight: 800 }); c.restore(); }
-    if (truth) { const k = pop(t, T('„Ich', 2) - .03, .3); c.save(); c.translate(0, -4); c.scale(k, k); rr(c, -230, -56, 460, 110, 36); fillWith(c, P.coral); text(c, truth, 0, 0, 40, '#fff', { weight: 900 }); c.restore(); }
+    if (truth) { const k = pop(t, T('„Lieg') - .03, .3); c.save(); c.translate(0, -4); c.scale(k, k); rr(c, -230, -56, 460, 110, 36); fillWith(c, P.coral); text(c, truth, 0, 0, 40, '#fff', { weight: 900 }); c.restore(); }
     text(c, typed && !truth ? 'Mo tippt …' : truth ? 'gesendet ✓' : '', 0, 110, 26, '#8c80b8', { weight: 700 });
   });
 }
@@ -140,8 +140,8 @@ function icon_cup(c, x, y) { rr(c, x - 22, y - 20, 40, 44, 8); fillWith(c, '#e9e
 
 // ================= 6: the twist: everyone is believed =================
 function sTwist(c, t) {
-  const tD = T('Doch'), tG = T('glaubt'), tJ = T('jedem'), tI = T('„Ich', 3), tU = T('unbezahlbar');
-  const cam = { x: kf(t, [[17.8, 0], [tI - .4, 0], [tI, 80, eio], [25.6, 100]]), y: kf(t, [[17.8, 0], [tI, -20], [25.6, -40]]), z: kf(t, [[17.8, 1.3], [tD + .1, 1.3], [tG, .95], [tI - .3, .95], [tI, 1.2, eio], [25.6, 1.35]]), r: kf(t, [[17.8, .05], [tD + .3, 0]]) };
+  const tD = T('Und'), tG = T('glaubt'), tJ = T('jedem'), tI = T('„Ich', 1), tU = T('unbezahlbar');
+  const cam = { x: kf(t, [[17.9, 0], [tI - .4, 0], [tI, 80, eio], [26.2, 100]]), y: kf(t, [[17.9, 0], [tI, -20], [26.2, -40]]), z: kf(t, [[17.9, 1.3], [tD + .1, 1.3], [tG, .95], [tI - .3, .95], [tI, 1.2, eio], [26.2, 1.35]]), r: kf(t, [[17.9, .05], [tD + .3, 0]]) };
   const freeze = t < tD + .6;
   space(c, freeze ? tD : t, cam, { dim: freeze ? .5 : 0, warm: pr(t, tI, tU) * .7 });
   camApply(c, t, cam, () => {
@@ -169,7 +169,7 @@ function sTwist(c, t) {
 // ================= 7: better or worse? =================
 function sEnd(c, t) {
   const tB = T('besser'), tS = T('schlimmer');
-  const cam = { x: 0, y: kf(t, [[25.3, 40], [30, 0]]), z: kf(t, [[25.3, 1.2], [30, 1.0]]) };
+  const cam = { x: 0, y: kf(t, [[25.9, 40], [30, 0]]), z: kf(t, [[25.9, 1.2], [30, 1.0]]) };
   space(c, t, cam, { warm: .3 });
   const tilt = (t < tB ? 0 : t < tS ? -.22 * eo(pr(t, tB, tB + .3)) : lerp(-.22, .22, eo(pr(t, tS, tS + .3)))) * (t > tS + .6 ? Math.cos((t - tS - .6) * 2.2) : 1);
   camApply(c, t, cam, () => {
@@ -187,8 +187,8 @@ function sEnd(c, t) {
   const drawLine = (words, y, size, base) => { c.font = `900 ${size}px "Inter Display", Inter, sans-serif`; const sp = size * .28; const ws = words.map(w => c.measureText(w).width); let x = W / 2 - (ws.reduce((a, b) => a + b, 0) + sp * (words.length - 1)) / 2;
     words.forEach((w, i) => { const k = pop(t, times[base + i] - .04, .35); if (k > 0) { c.save(); c.translate(x + ws[i] / 2, y + (1 - Math.min(1, k)) * 26); c.scale(k, k); text(c, w, 0, 8, size, 'rgba(20,8,40,.55)', { weight: 900 }); text(c, w, 0, 0, size, w === 'BESSER' ? P.mint : w.startsWith('SCHLIMMER') ? P.coral : '#FFF6EA', { weight: 900 }); c.restore(); } x += ws[i] + sp; }); };
   drawLine(L1, 130, 88, 0); drawLine(L2, 240, 88, 4);
-  const kp = pop(t, T("Schreib's") - .1, .4);
-  if (kp > 0) { c.translate(W / 2, 990 + Math.sin(t * 4) * 4); c.scale(kp, kp); card(c, 0, 0, 620, 86, { r: 43, fill: 'rgba(30,18,40,.88)', border: rgba(P.gold, .8) }); text(c, 'Schreib\'s in die Kommentare', -26, 2, 34, '#FFF6EA', { weight: 800 });
+  const kp = pop(t, T('Kommentare') - .1, .4);
+  if (kp > 0) { c.translate(W / 2, 990 + Math.sin(t * 4) * 4); c.scale(kp, kp); card(c, 0, 0, 620, 86, { r: 43, fill: 'rgba(30,18,40,.88)', border: rgba(P.gold, .8) }); text(c, 'Ab in die Kommentare', -26, 2, 34, '#FFF6EA', { weight: 800 });
     c.strokeStyle = P.gold; c.lineWidth = 6; c.lineCap = 'round'; c.lineJoin = 'round'; const by = Math.sin(t * 6) * 4; c.beginPath(); c.moveTo(262, -14 + by); c.lineTo(262, 16 + by); c.moveTo(248, 4 + by); c.lineTo(262, 18 + by); c.lineTo(276, 4 + by); c.stroke(); }
   c.restore();
 }

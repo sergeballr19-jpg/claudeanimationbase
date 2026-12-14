@@ -102,21 +102,21 @@ window.SCORE = function (ac) {
   whoosh(7.5, .4, .55, true, -.8, .8);
   // 3 school: chalk tap, blurt, chalk snaps
   tick(7.9, .2, .5); tick(8.05, .2, .5); pop(said(2)[0].s - .1, .2, 600);
-  { const a = T('„Nein'), g = T('gezockt'); gasp(a - .05, .25); click(g - .05, .5, 1800); click(g, .3, 1200); boing(g + .1, .06); for (let i = 0; i < 6; i++) pop(g + .25 + i * .05, .05, 1400 + i * 120, .3); }
-  whoosh(11.2, .4, .55, true, .8, -.8);
+  { const a = T('„Nö'), g = T('gezockt'); gasp(a - .05, .25); click(g - .05, .5, 1800); click(g, .3, 1200); boing(g + .1, .06); for (let i = 0; i < 6; i++) pop(g + .25 + i * .05, .05, 1400 + i * 120, .3); }
+  whoosh(10.95, .4, .55, true, .8, -.8);
   // 4 outfit: the sofa slides in, cushion poof
-  pop(said(4)[0].s - .1, .2, 700); gasp(T('„Du') - .05, .25); { const s = T('Sofa'); whoosh(s - .1, .4, .35, true, -.8, 0); thump(s + .3, .45, 120, 50, .2); noise(s + .3, s + .7, gainEnv(s + .3, .12, .01, .3, filt('lowpass', 800, .7, sfx))); boing(s + .45, .07); }
+  pop(said(4)[0].s - .1, .2, 700); gasp(T('„Ehrlich') - .05, .25); { const s = T('Sofa'); whoosh(s - .1, .4, .35, true, -.8, 0); thump(s + .3, .45, 120, 50, .2); noise(s + .3, s + .7, gainEnv(s + .3, .12, .01, .3, filt('lowpass', 800, .7, sfx))); boing(s + .45, .07); }
   whoosh(14.65, .4, .55, true, -.8, .8);
   // 5 friends: typing, glitch, the truth is sent
-  { const ws = said(6); typeKeys(ws[0].s - .1, ws[ws.length - 1].e, .06); const i = T('„Ich', 2); glitch(i - .15, i + .1, .05); typeKeys(i, T('Bett') + .3, .07); pop(T('Bett') + .35, .25, 900); }
+  { const ws = said(6); typeKeys(ws[0].s - .1, ws[ws.length - 1].e, .06); const i = T('„Lieg'); glitch(i - .15, i + .1, .05); typeKeys(i, T('Bett') + .3, .07); pop(T('Bett') + .35, .25, 900); }
   steps(14.8, 17.9, 1, t => tick(t, .05, .7));
   // 6 twist: record scratch + freeze, checks pop, the heart, the price tag
-  scratch(T('Doch') - .05, .35);
+  scratch(T('Und') - .05, .35);
   for (let i = 0; i < 7; i++) pop(T('glaubt') + i * .1, .1, 900 + i * 70, -.8 + i * .26);
   { const j = T('jedem'); const g = gainEnv(j, .05, .5, .3, sfx, 'lin'); osc('sine', 400, j, j + .9, g).frequency.linearRampToValueAtTime(900, j + .6); }
-  whoosh(T('„Ich', 3) - .35, .45, .3, true, 0, .5); heartbeat(T('mag') + .1, .3); cha(T('unbezahlbar') - .05, .14);
-  whoosh(25.25, .4, .5, true, .8, -.8);
+  whoosh(T('„Ich', 1) - .35, .45, .3, true, 0, .5); heartbeat(T('mag') + .1, .3); cha(T('unbezahlbar') - .05, .14);
+  whoosh(25.85, .4, .5, true, .8, -.8);
   // 7 balance tips both ways
   { const b = T('besser'), s = T('schlimmer'); click(b, .3, 1300); thump(b + .1, .3, 150, 70, .15); click(s, .3, 1100); thump(s + .1, .35, 130, 60, .15); steps(s + .6, 29.6, .7, t => click(t, .08, 900)); }
-  said(9).forEach((w, i) => pop(w.s - .02, .05, 760 + i * 50, -.4 + i * .1)); ding(T("Schreib's") - .08, .06);
+  said(9).forEach((w, i) => pop(w.s - .02, .05, 760 + i * 50, -.4 + i * .1)); ding(T('Kommentare') - .08, .06);
 };
