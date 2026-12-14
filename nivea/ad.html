@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#F3F3F6}
+body{font-family:"Inter Display","Inter",sans-serif;-webkit-font-smoothing:antialiased;color:#1d1d1f}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;background:#F3F3F6}
+.abs{position:absolute;left:0;top:0;will-change:transform,opacity,filter}
+.line{white-space:nowrap;text-align:center;font-weight:700;letter-spacing:-0.02em}
+.w{display:inline-block;margin:0 .13em}
+.layer{position:absolute;inset:0}
+#night{background:radial-gradient(ellipse 90% 60% at 50% 38%,#2550d8 0%,#12318f 45%,#06123f 100%);opacity:0}
+#blackdot{width:200px;height:200px;border-radius:50%;background:#0a0a0c}
+#whitedot{width:200px;height:200px;border-radius:50%;background:#F3F3F6}
+canvas{position:absolute;left:0;top:0}
+/* morph card */
+#morph{overflow:hidden;background:#fff;box-shadow:0 30px 80px rgba(20,30,80,.18),0 4px 14px rgba(0,0,0,.06)}
+#morphimg{position:absolute;left:0;top:0;transform-origin:0 0}
+#search{position:absolute;inset:0;display:flex;align-items:center;padding-left:44px;font-size:46px;font-weight:500;color:#1d1d1f;white-space:nowrap}
+#searchicon{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px}
+#caret{display:inline-block;width:4px;height:52px;background:#0B5FFF;margin-left:4px;vertical-align:middle}
+#searchbtn{position:absolute;right:14px;top:50%;width:92px;height:92px;margin-top:-46px;border-radius:50%;background:#0B5FFF;display:flex;align-items:center;justify-content:center}
+#pilltxt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:40px;font-weight:600;gap:16px;white-space:nowrap}
+#pilltxt .dot{width:18px;height:18px;border-radius:50%;background:#FF2D55;box-shadow:0 0 16px #FF2D55}
+.bubble{padding:30px 46px;border-radius:56px;font-size:50px;font-weight:600;color:#fff;white-space:nowrap;box-shadow:0 14px 40px rgba(20,40,120,.22)}
+.bubble.l{border-bottom-left-radius:14px}
+.bubble.r{border-bottom-right-radius:14px}
+#cursor{width:90px;height:90px}
+.price{font-weight:800;letter-spacing:-0.04em;white-space:nowrap}
+#ticket{width:700px;height:270px;border-radius:40px;background:linear-gradient(120deg,#FF2D55,#FF6A3D);box-shadow:0 30px 70px rgba(255,45,85,.35);display:flex;align-items:center;color:#fff;overflow:hidden}
+#ticket .l{flex:0 0 230px;height:100%;display:flex;align-items:center;justify-content:center;font-size:120px;border-right:6px dashed rgba(255,255,255,.55)}
+#ticket .r{flex:1;padding-left:44px}
+#ticket .t1{font-size:84px;font-weight:800;letter-spacing:.02em}
+#ticket .t2{font-size:38px;font-weight:600;opacity:.92;margin-top:4px}
+#ticket:before,#ticket:after{content:"";position:absolute;left:213px;width:40px;height:40px;border-radius:50%;background:#F3F3F6}
+#ticket:before{top:-20px}#ticket:after{bottom:-20px}
+#final{border-radius:56px;overflow:hidden;box-shadow:0 0 140px rgba(140,170,255,.55),0 40px 90px rgba(0,0,30,.5)}
+#final img{display:block;width:100%}
+#cta{height:150px;padding:0 64px 0 40px;border-radius:75px;background:#fff;display:flex;align-items:center;gap:26px;font-size:54px;font-weight:700;color:#111;white-space:nowrap;box-shadow:0 20px 60px rgba(0,0,30,.45)}
+#cta .ic{width:92px;height:92px;border-radius:50%;background:linear-gradient(135deg,#FF2D55,#25F4EE);display:flex;align-items:center;justify-content:center;font-size:52px}
+.chip{padding:16px 30px;border-radius:40px;font-size:44px;font-weight:800;white-space:nowrap}
+#label{left:56px;top:196px;padding:12px 26px;border-radius:30px;font-size:34px;font-weight:600;letter-spacing:.01em}
+</style></head>
+<body><div id="stage">
+  <div class="abs" id="blackdot"></div>
+  <div class="abs" id="whitedot"></div>
+  <div class="layer" id="night"></div>
+  <canvas id="snow" width="1080" height="1920"></canvas>
+  <canvas id="fx" width="1080" height="1920"></canvas>
+
+  <!-- S1 hook -->
+  <div class="abs" id="s1" style="width:1080px;height:1920px">
+    <div class="abs line" id="h1" style="font-size:80px;font-weight:600;color:#3a3a3f"><span class="w" data-t="0.08">Du</span><span class="w" data-t="0.19">hast</span><span class="w" data-t="0.45">noch</span><span class="w" data-t="0.60">kein</span></div>
+    <div class="abs line" id="h2" style="font-size:106px;font-weight:800"><span class="w" data-t="0.83">Weihnachtsgeschenk</span></div>
+    <div class="abs line" id="h3" style="font-size:96px;font-weight:700"><span class="w" data-t="1.51">für</span><span class="w" data-t="1.62">deine</span><span class="w" data-t="1.89" style="color:#0B3FE0">Mutter?</span></div>
+    <div class="abs" id="gift" style="font-size:150px">🎁</div>
+  </div>
+
+  <!-- morph search -> card -> pill -->
+  <div class="abs" id="morph">
+    <img id="morphimg" src="product.jpg">
+    <svg id="searchicon" viewBox="0 0 24 24" fill="none" stroke="#1d1d1f" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
+    <div id="search"><span id="stext"></span><span id="caret"></span></div>
+    <div id="searchbtn"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></div>
+    <div id="pilltxt"><span class="dot"></span><span>Weihnachts-Deal</span></div>
+  </div>
+
+  <!-- S3 titles -->
+  <div class="abs line" id="t3a" style="font-size:66px;font-weight:600;color:#3a3a3f"><span class="w" data-t="4.08">Das</span><span class="w" data-t="4.27" style="color:#0B3FE0;font-weight:800">NIVEA</span><span class="w" data-t="4.68">Geschenkset</span></div>
+  <div class="abs line" id="t3b" style="font-size:118px;font-weight:800;color:#1d1d1f"><span class="w" data-t="5.36">„Sanfte</span><span class="w" data-t="5.89">Auszeit“</span></div>
+  <div class="abs" id="spark3" style="font-size:90px">✨</div>
+
+  <!-- S4 bubbles -->
+  <div class="abs bubble l" id="b1" style="background:#0B5FFF">Verwöhnende Soft Milk 🤍</div>
+  <div class="abs bubble r" id="b2" style="background:#8E5BE0">Sanfte Pflege ✨</div>
+  <div class="abs bubble l" id="b3" style="background:#0B5FFF">Mit Schlafmaske 😴</div>
+  <div class="abs bubble r" id="b4" style="background:#8E5BE0">für echte Entspannung</div>
+
+  <!-- S5 black price -->
+  <div class="abs line" id="t5a" style="font-size:66px;font-weight:600;color:#9a9aa3">Gerade</div>
+  <div class="abs price" id="pct" style="font-size:300px;background:linear-gradient(180deg,#FF5A7A,#FF2D55);-webkit-background-clip:text;color:transparent">−0%</div>
+  <div class="abs line" id="t5b" style="font-size:84px;font-weight:700;color:#fff">reduziert</div>
+  <div class="abs price" id="old" style="font-size:70px;font-weight:600;color:#8d8d96">statt 15,99 €<div id="strike" style="position:absolute;left:150px;top:50%;height:7px;background:#FF2D55;border-radius:4px;width:0"></div></div>
+  <div class="abs price" id="p11" style="font-size:200px;color:#fff">11,99 €</div>
+  <div class="abs line" id="nur" style="font-size:52px;font-weight:600;color:#8d8d96">nur</div>
+
+  <!-- S6 coupons -->
+  <div class="abs line" id="t6a" style="font-size:80px;font-weight:600;color:#3a3a3f"><span class="w" data-t="15.81">Und</span><span class="w" data-t="15.92">mit</span><span class="w" data-t="16.04">den</span></div>
+  <div class="abs line" id="t6b" style="font-size:96px;font-weight:800"><span class="w" data-t="16.15">verfügbaren</span><span class="w" data-t="16.75" style="color:#FF2D55">Coupons</span></div>
+  <div class="abs" id="ticket"><div class="l" style="font-weight:800;font-size:130px">%</div><div class="r"><div class="t1">COUPON</div><div class="t2">Extra sparen</div></div></div>
+  <div class="abs line" id="t6c" style="font-size:72px;font-weight:700;color:#3a3a3f"><span class="w" data-t="17.45">sogar</span><span class="w" data-t="17.6">nur</span></div>
+  <div class="abs price" id="p5" style="font-size:230px;color:#FF2D55">5,99 €</div>
+
+  <!-- S7/S8 emotional + CTA -->
+  <div class="abs" id="final" style="width:860px"><img src="product.jpg"></div>
+  <div class="abs chip" id="chipA" style="background:#FF2D55;color:#fff">−25%</div>
+  <div class="abs chip" id="chipB" style="background:#fff;color:#111">ab 5,99 € mit Coupons</div>
+  <div class="abs line" id="t7a" style="font-size:80px;color:#fff"><span class="w" data-t="19.40">Mach</span><span class="w" data-t="19.58">deiner</span><span class="w" data-t="19.92">Mutter</span></div>
+  <div class="abs line" id="t7b" style="font-size:80px;color:#fff"><span class="w" data-t="20.11">eine</span><span class="w" data-t="20.38">kleine</span><span class="w" data-t="20.68" style="color:#FFD98A">Freude</span></div>
+  <div class="abs line" id="t7c" style="font-size:80px;color:#fff"><span class="w" data-t="20.98">zu</span><span class="w" data-t="21.17">Weihnachten</span><span class="w" data-t="21.45">🎄</span></div>
+  <div class="abs line" id="t8a" style="font-size:66px;font-weight:600;color:#dfe6ff"><span class="w" data-t="21.99">Du</span><span class="w" data-t="22.08">findest</span><span class="w" data-t="22.34">das</span><span class="w" data-t="22.60">Set</span></div>
+  <div class="abs line" id="t8b" style="font-size:84px;font-weight:800;color:#fff"><span class="w" data-t="22.79">unten</span><span class="w" data-t="23.02">im</span><span class="w" data-t="23.22">TikTok</span><span class="w" data-t="23.66">Shop</span></div>
+  <div class="abs" id="cta"><div class="ic">🛍️</div><span>Jetzt im TikTok Shop</span></div>
+  <div class="abs" id="arrow"><svg width="90" height="120" viewBox="0 0 30 40" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6l10 10 10-10"/><path d="M5 20l10 10 10-10" opacity=".55"/></svg></div>
+
+  <svg class="abs" id="cursor" viewBox="0 0 24 24"><path d="M5 2l14 10.5-6.2 1.1 3.6 7.2-3 1.4-3.6-7.2L5 19.5z" fill="#111" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>
+
+  <div class="abs" id="label">Werbung</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const P=(t,a,d)=>cl((t-a)/d);
+const eo=x=>1-Math.pow(1-x,3);
+const eo5=x=>1-Math.pow(1-x,5);
+const ei=x=>x*x*x;
+const eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const lerp=(a,b,x)=>a+(b-a)*x;
+// damped spring, s = seconds since start
+const spr=(s,f=15,d=8)=>s<=0?0:1-Math.exp(-d*s)*Math.cos(f*s);
+const hash=i=>{let x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)};
+
+function set(el,o){
+  const x=o.x??540,y=o.y??960,s=o.s??1,sx=(o.sx??1)*s,sy=(o.sy??1)*s,r=o.r??0;
+  el.style.transform=`translate(${x}px,${y}px) translate(-50%,-50%) scale(${sx},${sy}) rotate(${r}deg)`;
+  el.style.opacity=o.o??1;
+  const b=o.b??0; el.style.filter=b>0.05?`blur(${b}px)`:'none';
+  el.style.visibility=(o.o??1)<=0.001?'hidden':'visible';
+}
+// words blur-in from below, like the reference
+function words(el,t,dur=.38){
+  el.querySelectorAll('.w').forEach(w=>{
+    const k=eo(P(t,+w.dataset.t,dur));
+    w.style.opacity=k; w.style.filter=k<.99?`blur(${(1-k)*18}px)`:'none';
+    w.style.transform=`translateY(${(1-k)*46}px) scale(${.92+.08*k})`;
+  });
+}
+
+const W=1080,H=1920;
+const IW=1320,IH=1020;
+const img=$('morphimg');
+
+// snow
+const snow=$('snow').getContext('2d'), fx=$('fx').getContext('2d');
+function drawSnow(t,a){
+  snow.clearRect(0,0,W,H); if(a<=0)return;
+  for(let i=0;i<140;i++){
+    const r=1.5+hash(i+3)*5.5, sp=50+hash(i+7)*110;
+    const y=((hash(i+1)*2200+t*sp)%2200)-140;
+    const x=hash(i)*W+Math.sin(t*.9+i)*22*hash(i+9);
+    snow.globalAlpha=a*(.35+hash(i+5)*.6);
+    snow.beginPath();snow.arc(x,y,r,0,7);snow.fillStyle='#fff';snow.fill();
+  }
+  // warm bokeh
+  for(let i=0;i<14;i++){
+    const x=hash(i+50)*W, y=hash(i+60)*H, rr=30+hash(i+70)*70;
+    const tw=.5+.5*Math.sin(t*1.4+i*2);
+    const g=snow.createRadialGradient(x,y,0,x,y,rr);
+    g.addColorStop(0,`rgba(255,215,140,${.22*a*tw})`);g.addColorStop(1,'rgba(255,215,140,0)');
+    snow.globalAlpha=1;snow.fillStyle=g;snow.beginPath();snow.arc(x,y,rr,0,7);snow.fill();
+  }
+  snow.globalAlpha=1;
+}
+function star(ctx,x,y,r,col,a){
+  ctx.save();ctx.globalAlpha=a;ctx.fillStyle=col;ctx.beginPath();
+  for(let k=0;k<8;k++){const ang=k*Math.PI/4, rad=k%2?r*.28:r;ctx.lineTo(x+Math.cos(ang)*rad,y+Math.sin(ang)*rad);}
+  ctx.closePath();ctx.fill();ctx.restore();
+}
+function burst(t,t0,cx,cy,n,cols,spread=420){
+  const s=t-t0; if(s<0||s>1.4)return;
+  for(let i=0;i<n;i++){
+    const ang=hash(i+t0*10)*Math.PI*2, v=spread*(.45+hash(i+11)*.7);
+    const k=eo(cl(s/0.9));
+    const x=cx+Math.cos(ang)*v*k, y=cy+Math.sin(ang)*v*k+s*s*120;
+    const a=1-cl((s-.35)/1.0);
+    star(fx,x,y,10+hash(i+3)*16,cols[i%cols.length],a);
+  }
+}
+
+function card(w,h,x,y,rad,bg,imgO,fxp,fyp,z){
+  const m=$('morph');
+  m.style.width=w+'px';m.style.height=h+'px';m.style.borderRadius=rad+'px';m.style.background=bg;
+  set(m,{x,y});
+  const base=Math.max(w/IW,h/IH)*z;
+  img.style.opacity=imgO;
+  img.style.transform=`translate(${w/2-fxp*base}px,${h/2-fyp*base}px) scale(${base})`;
+}
+
+function render(t){
+  fx.clearRect(0,0,W,H);
+  const D1=[12.0,15.85], D2=[19.45,99];
+  // ---------- backgrounds ----------
+  // black circle (S4->S5), white circle (S5->S6), night (S6->S7)
+  const kb=eio(P(t,11.82,.42)), kw=eio(P(t,15.72,.42));
+  set($('blackdot'),{x:540,y:1250,s:kb*24,o:kb>0&&kw<1?1:0});
+  set($('whitedot'),{x:540,y:1250,s:kw*24,o:kw>0&&t<19.8?1:0});
+  $('blackdot').style.display=(kb>0&&t<16.2)?'block':'none';
+  $('night').style.opacity=eio(P(t,19.22,.45));
+  const darkness = t<16.2 ? kb*(1-kw) : eio(P(t,19.22,.45));
+  drawSnow(t, Math.max(darkness*(t<16.2?.45:1),0));
+
+  // ---------- S1 hook ----------
+  {
+    const ex=eio(P(t,2.42,.32));
+    const drift=t*-10;
+    set($('s1'),{x:540,y:960-ex*260,s:1+ex*.25,o:1-ex,b:ex*30});
+    set($('h1'),{x:540+drift,y:770}); set($('h2'),{x:540+drift*.6,y:895}); set($('h3'),{x:540+drift*.3,y:1025});
+    words($('h1'),t);words($('h2'),t,.45);words($('h3'),t);
+    const g=spr(t-2.0,14,7);
+    set($('gift'),{x:880,y:1180,s:g*1,r:lerp(-30,8,cl(g))+Math.sin(t*6)*4,o:cl((t-2.0)*6)});
+    $('s1').style.display=t>2.8?'none':'block';
+  }
+
+  // ---------- morph object (S2..S5/S6) ----------
+  const m=$('morph');
+  if(t<2.6||t>16.3){m.style.display='none';}
+  else{
+    m.style.display='block';
+    let w,h,x=540,y=960,rad,bg='#fff',imgO=0,fxp=660,fyp=510,z=1;
+    const a=spr(t-2.62,13,7);           // appear
+    const wid=spr(t-2.86,11,7);         // widen
+    const tap=Math.sin(Math.PI*P(t,3.70,.16));
+    const mo=eio(P(t,3.92,.55));        // morph to card
+    w=lerp(lerp(130,820,cl(wid,0,1.2)),900,mo); h=lerp(130,900,mo);
+    rad=lerp(65,56,mo); y=lerp(960,870,mo);
+    let sc=a*(1-.05*tap);
+    imgO=eo(P(t,4.0,.45));
+    // icon/search content
+    $('searchicon').style.opacity=1-cl(wid*3);
+    $('search').style.opacity=cl(wid*2-0.4)*(1-P(t,3.9,.12));
+    $('searchbtn').style.opacity=cl(wid*2-0.6)*(1-P(t,3.9,.12));
+    $('searchbtn').style.transform=`scale(${1-.15*tap})`;
+    const full='Geschenk für Mama 🎄';const chars=[...full];
+    const n=Math.floor(cl((t-2.98)/.55)*chars.length);
+    $('stext').textContent=chars.slice(0,n).join('');
+    $('caret').style.opacity=(Math.floor(t*3)%2||n<chars.length)?1:0;
+    // S3 slow push
+    z=1+.06*eio(P(t,4.2,2.5));
+    // S4 detail zooms
+    const z1=eio(P(t,6.66,.55)), z2=eio(P(t,8.2,.5)), z3=eio(P(t,9.22,.55)), z4=eio(P(t,10.6,1.0));
+    if(t>6.6){
+      fxp=lerp(660,655,z1);fyp=lerp(510,700,z1);z=lerp(1.06,2.15,z1);
+      fxp=lerp(fxp,520,z2);fyp=lerp(fyp,720,z2);z=lerp(z,2.3,z2);
+      fxp=lerp(fxp,790,z3);fyp=lerp(fyp,590,z3);z=lerp(z,2.0,z3);
+      fxp=lerp(fxp,660,z4);fyp=lerp(fyp,560,z4);z=lerp(z,1.25,z4);
+    }
+    // S4 -> S5 : card collapses into a dark pill (dynamic island)
+    const c=eio(P(t,11.55,.5));
+    if(t>11.5){
+      w=lerp(900,380,c);h=lerp(900,110,c);rad=lerp(56,55,c);y=lerp(870,1250,c);
+      imgO*=1-cl(c*2.2);
+      const g=Math.round(lerp(255,22,cl(c*1.6)));bg=`rgb(${g},${g},${g+2})`;
+    }
+    $('pilltxt').style.opacity=P(t,11.95,.2)*(1-P(t,13.85,.15));
+    // S5: pill expands to price card
+    const e=spr(t-13.9,12,7);
+    if(t>13.9){w=lerp(380,900,e);h=lerp(110,470,e);rad=lerp(55,70,cl(e));}
+    // S5->S6: card becomes light
+    const lt=eio(P(t,15.72,.4));
+    if(t>11.5){const g=Math.round(lerp(22,255,lt)); bg=`rgb(${g},${g},${Math.min(255,g+2)})`;}
+    // S6 coupon impact punch
+    const hit=t>17.5?Math.exp(-(t-17.5)*7)*Math.sin((t-17.5)*28):0;
+    sc*=1+hit*.06+0.008*Math.sin(t*2.4)*(t>17.6?1:0);
+    // S6 exit
+    const x6=eio(P(t,19.15,.35));
+    y-=x6*300;
+    m.style.boxShadow=t>11.6&&t<15.8?'0 0 0 rgba(0,0,0,0)':'';
+    card(w,h,x,y,rad,bg,imgO,fxp,fyp,z);
+    set(m,{x,y,s:sc*(1+.06*P(t,16.0,.3)),o:(1-x6)*(1-eo(P(t,16.0,.3))),b:x6*30});
+  }
+
+  // cursor (S2 tap, S8 tap)
+  {
+    let o=0,x=0,y=0,s=1;
+    if(t>3.35&&t<4.0){
+      const k=eo(P(t,3.35,.35));x=lerp(1000,885,k);y=lerp(1250,995,k);o=cl((t-3.35)*6)*(1-P(t,3.85,.15));
+      s=1-.18*Math.sin(Math.PI*P(t,3.70,.16));
+    }
+    if(t>23.4){
+      const k=eo(P(t,23.4,.4));x=lerp(1010,770,k);y=lerp(1700,1460,k);o=cl((t-23.4)*6);
+      s=1-.18*Math.sin(Math.PI*P(t,23.95,.18));
+    }
+    set($('cursor'),{x:x+25,y:y+30,s,o});
+  }
+
+  // ---------- S3 titles ----------
+  {
+    const ex=eio(P(t,6.55,.3));
+    set($('t3a'),{x:540,y:330-ex*40,o:1-ex,b:ex*20}); words($('t3a'),t);
+    set($('t3b'),{x:540,y:1455+ex*40,o:1-ex,b:ex*20}); words($('t3b'),t,.45);
+    const sp=spr(t-6.0,14,6);
+    set($('spark3'),{x:930,y:1360,s:sp,r:t*40,o:cl((t-6.0)*5)*(1-ex)});
+    if(t>4&&t<6.8&&t>6.0) burst(t,6.05,540,1455,14,['#FFD36E','#ffffff','#C9B4FF'],360);
+  }
+
+  // ---------- S4 bubbles ----------
+  {
+    const bs=[[$('b1'),6.85,'l'],[$('b2'),8.25,'r'],[$('b3'),9.3,'l'],[$('b4'),10.72,'r']];
+    const ex=eio(P(t,11.45,.3));
+    bs.forEach(([el,t0,side],i)=>{
+      // how many bubbles came after
+      let slot=0;bs.forEach(([_,t1])=>{if(t1>t0)slot+=eio(P(t,t1,.35));});
+      const k=spr(t-t0,13,7), a=cl((t-t0)*5);
+      const y=1440-slot*118;
+      const x=side==='l'?110:970;
+      const wdt=el.offsetWidth, hh=el.offsetHeight;
+      const cx=side==='l'?x+wdt/2:x-wdt/2;
+      el.style.transformOrigin=side==='l'?'0% 100%':'100% 100%';
+      set(el,{x:cx,y:y,s:.4+.6*k,o:a*(1-cl((slot-1.05)*2.5))*(1-ex),b:(1-cl(k))*10+ex*16});
+    });
+  }
+
+  // ---------- S5 black: -25% & 11,99 ----------
+  {
+    const ex=eio(P(t,15.55,.3));
+    const on=t>11.8&&t<16.1;
+    set($('t5a'),{x:540,y:470-ex*60,o:on?eo(P(t,11.92,.35))*(1-ex):0,b:(1-eo(P(t,11.92,.35)))*16+ex*20});
+    const cnt=Math.round(25*eio(P(t,12.2,.75)));
+    $('pct').textContent='−'+cnt+'%';
+    const pp=spr(t-12.15,12,6.5);
+    const land=t>12.95?Math.exp(-(t-12.95)*8)*Math.sin((t-12.95)*30)*.05:0;
+    set($('pct'),{x:540,y:720-ex*60,s:(.6+.4*pp)*(1+land),o:on?cl((t-12.15)*5)*(1-ex):0,b:ex*24});
+    const r=eo(P(t,13.25,.38));
+    set($('t5b'),{x:540,y:935+(1-r)*40-ex*60,o:on?r*(1-ex):0,b:(1-r)*16+ex*20});
+    if(t>12.9&&t<14) burst(t,12.95,540,720,18,['#FF2D55','#FF8FA6','#ffffff'],480);
+    // inside price card
+    const o1=eo(P(t,14.0,.35));
+    set($('old'),{x:540,y:1120+(1-o1)*30,o:on?o1*(1-ex):0,b:(1-o1)*12});
+    $('strike').style.width=(eo(P(t,14.15,.3))*270)+'px';
+    const o2=eo(P(t,14.37,.42));
+    set($('nur'),{x:540,y:1205,o:on?eo(P(t,14.07,.3))*(1-ex)*.0:0});
+    // 11,99 carries into S6 then becomes old price
+    const lt=eio(P(t,15.72,.4));
+    $('p11').style.color=`rgb(${Math.round(lerp(255,29,lt))},${Math.round(lerp(255,29,lt))},${Math.round(lerp(255,31,lt))})`;
+    const dn=eio(P(t,17.55,.4));        // pushed out by 5,99
+    const fs=lerp(200,90,dn);
+    $('p11').style.fontSize=fs+'px';
+    $('p11').style.textDecoration=dn>.5?'line-through':'none';
+    $('p11').style.textDecorationColor='#FF2D55';
+    const pop=spr(t-14.37,12,7);
+    const vis=t>14.3&&t<19.6;
+    const x6=eio(P(t,19.15,.35));
+    set($('p11'),{x:540,y:1290+(1-o2)*50-dn*200-x6*300,s:.85+.15*cl(pop,0,1.1),o:vis?o2*(1-dn*.45)*(1-x6):0,b:(1-o2)*18+x6*30});
+    $('p11').style.color=dn>0?`rgba(140,140,150,${1})`:$('p11').style.color;
+    if(t>14.6&&t<15.6){ // glow sparkles around price
+      for(let i=0;i<6;i++){const a=.5+.5*Math.sin(t*5+i*1.7);star(fx,220+hash(i+80)*640,1150+hash(i+90)*260,8+hash(i)*10,'#ffffff',a*o2*(1-ex)*.8);}
+    }
+  }
+
+  // ---------- S6 coupons ----------
+  {
+    const x6=eio(P(t,19.15,.35));
+    const on=t>15.7&&t<19.6;
+    words($('t6a'),t);words($('t6b'),t,.42);
+    set($('t6a'),{x:540,y:420-x6*200,o:on?1-x6:0,b:x6*30});
+    set($('t6b'),{x:540,y:530-x6*200,o:on?1-x6:0,b:x6*30});
+    // ticket: fly in, then slam into the price card
+    const fin=spr(t-16.7,10,6.5);
+    const sl=P(t,17.15,.35), slE=ei(sl);
+    let tx=lerp(1500,540,cl(fin,0,1.2)), ty=820, tr=lerp(18,-5,cl(fin))+Math.sin(t*2)*1.5, ts=1;
+    tx=lerp(tx,540,slE); ty=lerp(820,1260,slE); tr=lerp(tr,0,slE); ts=lerp(1,.55,slE);
+    const tvis=t>16.7&&t<17.55;
+    set($('ticket'),{x:tx,y:ty,r:tr,s:ts,o:tvis?1:0,b:(1-cl(fin))*8});
+    // "sogar nur"
+    words($('t6c'),t);
+    set($('t6c'),{x:540,y:935-x6*300,o:on&&t>17.4?1-x6:0,b:x6*30});
+    // 5,99
+    const k=spr(t-17.55,11,6), a=eo(P(t,17.55,.3));
+    set($('p5'),{x:540,y:1300+(1-cl(k))*60-x6*300,s:.5+.5*k,o:(t>17.5&&t<19.6)?a*(1-x6):0,b:(1-a)*20+x6*30});
+    if(t>17.5&&t<19) burst(t,17.58,540,1290,26,['#FF2D55','#FFC542','#25F4EE','#8E5BE0'],560);
+    if(t>18.2&&t<19.3){for(let i=0;i<5;i++){const s=.5+.5*Math.sin(t*6+i*2.1);star(fx,200+hash(i+40)*680,1120+hash(i+44)*330,10+hash(i)*12,'#FFC542',s*.9);}}
+  }
+
+  // ---------- S7 emotional ----------
+  {
+    const inn=eo5(P(t,19.3,.75)), up=eio(P(t,21.85,.55));
+    const push=1+.04*P(t,19.3,2.6);
+    const y=lerp(1150,745,inn), y2=lerp(y,640,up);
+    set($('final'),{x:540,y:y2,s:(.8+.2*inn)*push*lerp(1,.86,up),o:t>19.25?cl(inn*1.6):0,b:(1-inn)*24});
+    [['t7a',1215],['t7b',1310],['t7c',1405]].forEach(([id,yy],i)=>{
+      const ex=eio(P(t,21.78+i*.04,.3));
+      words($(id),t,.42);
+      set($(id),{x:540,y:yy-ex*50,o:t>19.3?1-ex:0,b:ex*22});
+    });
+    if(t>20.6&&t<21.9) burst(t,20.75,700,1310,12,['#FFD98A','#ffffff'],260);
+    // gold twinkles around the box
+    if(t>19.6){for(let i=0;i<8;i++){const s=.5+.5*Math.sin(t*3+i*1.3);const ang=i/8*Math.PI*2+t*.3;star(fx,540+Math.cos(ang)*470,y2+Math.sin(ang)*380,8+hash(i+20)*12,'#FFE3A3',s*.8*cl(inn));}}
+    // chips on the card (S8)
+    const ca=spr(t-22.35,13,6.5), cb=spr(t-22.6,13,6.5);
+    set($('chipA'),{x:905,y:y2-250,r:8,s:ca,o:t>22.35?1:0});
+    set($('chipB'),{x:540,y:y2+290,s:cb,o:t>22.6?1:0});
+  }
+
+  // ---------- S8 CTA ----------
+  {
+    words($('t8a'),t);words($('t8b'),t,.42);
+    set($('t8a'),{x:540,y:1075,o:t>21.9?1:0});
+    set($('t8b'),{x:540,y:1170,o:t>21.9?1:0});
+    const k=spr(t-23.15,12,6.5);
+    const tap=Math.sin(Math.PI*P(t,23.95,.18));
+    set($('cta'),{x:540,y:1345,s:(.3+.7*k)*(1-.06*tap),o:cl((t-23.15)*5),b:(1-cl(k))*12});
+    if(t>24.0&&t<25) burst(t,24.05,540,1345,18,['#FF2D55','#25F4EE','#ffffff'],420);
+    const bob=Math.abs(Math.sin(t*4.2))*26;
+    set($('arrow'),{x:540,y:1500+bob,o:eo(P(t,22.8,.35)),s:.9});
+  }
+
+  // ---------- ad label ----------
+  {
+    const L=$('label');
+    const d=darkness;
+    L.style.background=`rgba(${d>.5?'255,255,255':'0,0,0'},${d>.5?.18:.07})`;
+    L.style.color=d>.5?'rgba(255,255,255,.92)':'rgba(29,29,31,.78)';
+    L.style.transform='none';L.style.opacity=1;
+  }
+}
+window.render=render;
+</script></body></html>
