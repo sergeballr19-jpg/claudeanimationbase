@@ -129,13 +129,13 @@ function sMath(c, t) {
       c.save(); const kk = morph > .3 && morph < .7 ? 1 - Math.sin((morph - .3) / .4 * Math.PI) * .6 : 1; c.scale(kk, kk); text(c, pct, 0, 4, 78, morph < .5 ? P.gold : P.coral, { weight: 900, alpha: pr(t, tY, tY + .3) }); c.restore();
       c.restore();
       const fr = morph < .5 ? '1 / 5' : '1 / 50';
-      text(c, 'EIN JAHR = ' + fr + ' DES LEBENS', px, py + R + 80, 34, '#fff', { weight: 900, ls: 2, alpha: pr(t, T('Fünftel') - .1, T('Fünftel') + .2) });
+      text(c, 'EIN JAHR = ' + fr + ' DES LEBENS', px, py - R - 66, 34, '#fff', { weight: 900, ls: 2, alpha: pr(t, T('Fünftel') - .1, T('Fünftel') + .2) });
     }
     // the person ages from 5 to 50
     const kid = morph < .5, puff = Math.sin(pr(t, tFi - .1, tFi + .45) * Math.PI);
     hero(c, -430, 330, kid ? .9 : .92, { t, kid, outfit: kid ? 'kid' : 'juno', eyes: kid ? 'happy' : 'open', mouth: kid ? 'grin' : 'flat', brow: kid ? 'up' : 'neutral', look: .8, armL: { a1: .2, a2: .2 }, armR: kid ? { a1: 2.5, a2: .3 } : { a1: .25, a2: .2 } });
     if (puff > 0) { c.save(); c.globalAlpha = puff; [[-60, -140, 90], [40, -200, 110], [-10, -70, 100], [60, -90, 80]].forEach(([dx, dy, r]) => { circ(c, -430 + dx, 330 + dy, r * (.6 + puff * .5)); fillWith(c, '#efe8ff'); }); c.restore(); }
-    pill(c, -430, 410, 260, kid ? '5 JAHRE' : '50 JAHRE', kid ? P.gold : P.lav, pop(t, tF, .3), 30);
+    pill(c, -430, kid ? -110 : -180, 260, kid ? '5 JAHRE' : '50 JAHRE', kid ? P.gold : P.lav, pop(t, tF, .3), 30);
     // "sounds logical"
     const kc = pop(t, tK, .35); if (kc > 0) { c.save(); c.translate(px + 230, py - 230); c.scale(kc, kc); circ(c, 0, 0, 56); fillWith(c, P.mint); c.strokeStyle = P.ink; c.lineWidth = 14; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); c.moveTo(-24, 2); c.lineTo(-6, 20); c.lineTo(26, -18); c.stroke(); c.restore(); }
   });
