@@ -14,7 +14,7 @@ if(args.stills){
     await p.screenshot({path:`stills/s_${t}.jpg`,type:'jpeg',quality:85});
   }
 }else{
-  const ff=spawn('ffmpeg',['-y','-v','error','-f','image2pipe','-framerate',String(FPS),'-i','-','-i','vo.wav',
+  const ff=spawn('ffmpeg',['-y','-v','error','-f','image2pipe','-framerate',String(FPS),'-i','-','-i',(args.audio||'audio_final.wav'),
     '-filter_complex','[1:a]adelay=0|0,apad[a]','-map','0:v','-map','[a]','-t',String(DUR),
     '-c:v','libx264','-preset','slow','-crf','17','-pix_fmt','yuv420p','-r',String(FPS),'-c:a','aac','-b:a','192k','-movflags','+faststart',args.out||'out.mp4'],{stdio:['pipe','inherit','inherit']});
   const N=Math.round(FPS*DUR);
