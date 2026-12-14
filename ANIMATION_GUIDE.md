@@ -233,7 +233,7 @@ node render.mjs --encode --out=out/video.mp4                    # … then encod
   - Call it before each separate element: each background layer, prop and effect.
   - `clawd()` seeds itself and each of its parts, then reseeds when it's done, so nothing drawn after it depends on its pose. Its key is its call order; set `boilKey` if characters come and go mid-shot.
 - **Each shot paints the whole frame,** background included. The paper texture is under everything and the grain is multiplied over the top, so leaving paper showing is a valid look.
-- **Canvas:** 1920×1080, origin top-left, y down.
+- **Canvas:** 1000×1400 (5:7 portrait, the default for every video; set in `PROJECT.width/height`), origin top-left, y down. Use `W`/`H`, never hard-coded sizes. See "Format" below.
 - `LOOPS.name = t => {...}; LOOPS.name.len = 4;` makes a standalone loop (tests, GIFs, sheets), rendered with `--loop=name`.
 
 ### Painting
@@ -459,3 +459,11 @@ This shows rule 4 applied to one shot of one video. The reads, the numbers and t
 | 9.8–11.0 | iris to Clawd, hold, shut | the last read gets time to land before the video ends |
 
 The first version packed all of this into about 1.3 s, and nobody could tell what had happened.
+
+## Format: 5:7 portrait, 1000 × 1400 (default for every video)
+
+- Every video is 1000 × 1400 unless the user asks for another size. `PROJECT.width/height` in `src/config.js` set it; the canvas, studio and renderer follow.
+- Compose for the tall frame, don't crop a wide one: stack things vertically (title/caption band in the top ~20%, the action in the middle, ground and characters in the lower half), and size characters by the frame height.
+- Nothing important within ~40 px of the edges; nothing cut off or stretched (scale uniformly).
+- No black bars, letterboxing or pillarboxing inside the video: every shot paints the full 1000 × 1400 (backgrounds oversized when the camera moves).
+- Captions: fit each line to at most ~88% of the width (shrink the font rather than overflow); break long German words with a hyphen onto two lines.
