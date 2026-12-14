@@ -17,7 +17,7 @@ const segDir = join(dirname(out), 'segs'); mkdirSync(segDir, { recursive: true }
 const browser = await chromium.launch({ args: ['--disable-gpu-vsync', '--force-color-profile=srgb'] });
 async function open(sc) {
   const p = await browser.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
-  await p.goto(`file://${page}?render&scale=${sc}`); await p.evaluate(() => window.ready);
+  await p.goto(`file://${page}?render&scale=${sc}${process.argv.includes('--nomusic') ? '&nomusic' : ''}`); await p.evaluate(() => window.ready);
   if (errs.length) throw new Error(errs.join('\n'));
   return p;
 }

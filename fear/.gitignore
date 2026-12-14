@@ -2,3 +2,5 @@ out_render.log
 audio/mix.wav
 audio/score.wav
 audio/vo.wav
+audio/score_nomusic.wav
+audio/mix_nomusic.wav

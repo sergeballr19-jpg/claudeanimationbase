@@ -13,9 +13,11 @@ window.SCORE = function (ac) {
   const revOut = ac.createGain(); revOut.gain.value = .55; rev.connect(revOut); revOut.connect(master);
   const bus = (g, send) => { const x = ac.createGain(); x.gain.value = g; x.connect(master); if (send) { const s = ac.createGain(); s.gain.value = send; x.connect(s); s.connect(rev); } return x; };
   const music = bus(.6, .45), sfx = bus(.85, .18), wet = bus(.5, 1.2);
+  const NOMUSIC = new URLSearchParams(location.search).has('nomusic'); // sound design + voice only
+  if (NOMUSIC) music.gain.value = 0;
   // music bed automation: ducks for the silent beats of the story
   const bed = music.gain;
-  const duck = (t0, t1, lvl, a = .3, r = .5) => { bed.setValueAtTime(.6, t0 - a); bed.linearRampToValueAtTime(lvl, t0); bed.setValueAtTime(lvl, t1); bed.linearRampToValueAtTime(.6, t1 + r); };
+  const duck = (t0, t1, lvl, a = .3, r = .5) => { if (NOMUSIC) return; bed.setValueAtTime(.6, t0 - a); bed.linearRampToValueAtTime(lvl, t0); bed.setValueAtTime(lvl, t1); bed.linearRampToValueAtTime(.6, t1 + r); };
 
   // ---------- generators ----------
   function gainEnv(t0, peak, a, d, dest, curve = 'exp') {
@@ -79,7 +81,7 @@ window.SCORE = function (ac) {
       const ch = chords[i % chords.length], e = Math.min(t + BAR, t1);
       pad(t, e, ch, o.pad ?? .045, o.cut ?? 900);
       if (o.bass) bass(t, BAR * .95, ch[0] - 12, o.bass);
-      if (o.arp) { const pat = [0, 2, 3, 2, 1, 2, 3, 2]; for (let k = 0; k < 8; k++) { const tt = t + k * BEAT / 2; if (tt >= e) break; const n = ch[pat[k] % ch.length] + 12 + (k === 4 ? 12 : 0); (o.bellArp ? bell(tt, n + 12, o.arp * .8, wet) : pluck(tt, n, o.arp, music, (k % 2 ? .3 : -.3))); } }
+      if (o.arp) { const pat = [0, 2, 3, 2, 1, 2, 3, 2]; for (let k = 0; k < 8; k++) { const tt = t + k * BEAT / 2; if (tt >= e) break; const n = ch[pat[k] % ch.length] + 12 + (k === 4 ? 12 : 0); (o.bellArp ? (NOMUSIC || bell(tt, n + 12, o.arp * .8, wet)) : pluck(tt, n, o.arp, music, (k % 2 ? .3 : -.3))); } }
       if (o.kick) for (let k = 0; k < 4; k += 2) thump(t + k * BEAT, o.kick, 95, 40, .3, music);
       if (o.hats) for (let k = 0; k < 8; k++) hat(t + k * BEAT / 2 + BEAT / 4, o.hats * (k % 2 ? 1 : .6));
       if (o.hats16) for (let k = 0; k < 16; k++) { const tt = t + k * BEAT / 4; if (tt < e) hat(tt, o.hats16 * (.4 + .6 * pr(tt, t0, t1)) * (k % 4 === 2 ? 1 : .5)); }
@@ -136,13 +138,13 @@ window.SCORE = function (ac) {
   // ===== K/L: truth, page (46.7–58.85)
   { const tw = T('Und', 2); thump(tw, .8, 90, 45, .25); click(tw, .5, 1500); boom(tw + .02, .5); }
   pad(47.0, 53.4, Dm9.map(m => m - 12), .05, 600); osc('sine', 36.7, 47.0, 53.5, gainEnv(47.0, .25, 1, 6, music, 'lin'));
-  [[47.9, 74], [49.2, 69], [50.4, 77], [52.0, 76], [52.6, 72]].forEach(([t, m]) => bell(t, m, .16));
+  if (!NOMUSIC) [[47.9, 74], [49.2, 69], [50.4, 77], [52.0, 76], [52.6, 72]].forEach(([t, m]) => bell(t, m, .16));
   { const tg = T('Geschichte', 1); whir(T('Du', 3) - .05, T('leer'), .06); riser(T('Du', 3), tg - .02, .2); shimmer(tg, .12, 69); thump(tg, .45, 80, 40, .4); }
   { const tl = T('leer'); click(tl, .7, 2000); click(tl + .05, .3, 1200); osc('sine', mtof(86), tl + .1, tl + 1.6, gainEnv(tl + .1, .035, .3, 1.2, wet, 'lin')); whoosh(tl + .4, 1.3, .35, true, 0, 0); }
   pad(55.0, 58.7, [50, 57, 62], .035, 700);
   scribble(T('Angst', 1) - .05, T('Handschrift') - .1, .4);
   pop(T('Handschrift'), .25, 500, -.2); pop(T('Handschrift') + .06, .25, 560, .2); scribble(T('Handschrift') + .1, T('Handschrift') + .4, .25);
-  bell(57.0, 74, .1); bell(57.7, 69, .08); whoosh(57.75, .6, .25, true, .5, -.2);
+  if (!NOMUSIC) { bell(57.0, 74, .1); bell(57.7, 69, .08); } whoosh(57.75, .6, .25, true, .5, -.2);
   // ===== M: rewrite + the open door (58.85–73)
   { const tW = T('Wenn'), tS = T('schreibst'), tWa = T('warum'), tU = T('überlebst');
     prog(58.9, 64.2, [F, C, Dm, Bb], { pad: .05, cut: 1500, arp: .06, bellArp: true, bass: .12 });
