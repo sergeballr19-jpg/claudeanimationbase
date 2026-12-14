@@ -12,7 +12,7 @@
 <canvas id="c" width="1000" height="1400"></canvas>
 <script>
 // Format: 5:7 Hochformat, 1000 x 1400. Jeder Frame wird aus t berechnet (reine Funktion der Zeit).
-const W = 1000, H = 1400, FPS = 30, DUR = 56, FRAMES = FPS * DUR, BPM = 120, BEAT = 60 / BPM;
+const W = 1000, H = 1400, FPS = 30, DUR = 54.16, FRAMES = Math.round(FPS * DUR), BPM = 120, BEAT = 60 / BPM;
 const cv = document.getElementById('c'); const ctx = cv.getContext('2d');
 const FONT = '"Inter Display","Inter","Helvetica Neue",Arial,sans-serif';
 
@@ -240,23 +240,144 @@ function rewardPath(x, y, s, t, k = 1, rate = 1) {
 
 // ---------- Kinetische Untertitel (Stil der Referenz: ein Wort/Phrase, Schimmer-Verlauf, RGB-Versatz) ----------
 // [start, text, y (0..1), hl]
+// Wort-genau aus der Sprecherspur (voice.wav) erzeugt: [start, wort, y, hervorheben]
 const CAPS = [
-  [0.15, 'WARUM', .2], [0.8, 'FÜHLT SICH', .2], [1.5, 'PLÖTZLICH', .2], [2.15, 'ALLES', .2], [2.75, 'LANGWEILIG AN?', .2, 1],
-  [4.0, 'BÜCHER?', .12], [4.75, 'RAUSGEHEN?', .12], [5.5, 'FREUNDE?', .12], [6.25, 'FÜHLT SICH', .12], [7.0, 'GRAU AN.', .12, 1],
-  [8.15, 'SCHULD IST', .13], [8.85, 'NICHT DU.', .13], [9.6, 'SONDERN', .13], [10.3, 'DOPAMIN.', .13, 1], [11.6, 'DER BOTENSTOFF', .13], [12.3, 'FÜR ANTRIEB.', .13],
-  [13.05, 'DOPAMIN', .1], [13.6, 'IST NICHT', .1], [14.15, 'GLÜCK.', .1], [14.8, 'ES IST', .1], [15.35, 'LUST.', .1, 1], [16.25, 'DAS WOLLEN –', .1], [17.15, 'NICHT DAS', .1], [17.75, 'GENIESSEN.', .1, 1],
-  [19.15, 'AM STÄRKSTEN', .085], [19.95, 'FEUERT ES', .085], [20.75, 'BEI DER', .085], [21.3, 'ERWARTUNG.', .085, 1], [22.55, 'NICHT BEI DER', .085], [23.35, 'BELOHNUNG.', .085],
-  [25.1, 'UNVORHERSEHBAR', .09], [25.95, 'BELOHNT –', .09], [26.75, 'WIE EIN', .09], [27.3, 'SPIELAUTOMAT.', .09, 1], [28.35, 'JEDER SWIPE', .09], [29.3, 'EIN NEUER DREH.', .09],
-  [31.1, 'DAUERFEUER', .1], [31.9, 'AN REIZEN …', .1], [32.75, 'DEIN GEHIRN', .1], [33.45, 'PASST SICH AN.', .1, 1], [34.35, 'ES REGELT', .085], [34.95, 'REZEPTOREN', .085, 1], [35.6, 'HERUNTER.', .085], [36.4, 'DIE EMPFINDLICH-', .085], [36.4, 'KEIT SINKT.', .155, 0, 1],
-  [38.15, 'DIE SCHWELLE', .1], [38.95, 'STEIGT.', .1, 1], [39.8, 'ALLTÄGLICHES', .1], [40.55, 'KOMMT NICHT', .1], [41.2, 'MEHR DRÜBER.', .1], [42.3, 'DAS FÜHLT SICH', .1], [43.05, 'AN WIE:', .1], [43.4, 'LANGEWEILE.', .1, 1],
-  [44.3, 'DIE GUTE', .1], [44.9, 'NACHRICHT:', .1], [45.6, 'DAS IST', .1], [46.2, 'UMKEHRBAR.', .1, 1], [47.4, 'WENIGER', .1], [48.0, 'DAUERREIZE –', .1], [48.8, 'UND NORMALES', .1], [49.6, 'FÜHLT SICH', .1], [50.3, 'WIEDER GUT AN.', .1, 1],
-  [52.3, 'LANGEWEILE', .12], [53.1, 'IST KEIN FEHLER.', .12], [54.2, 'SIE IST', .12], [54.8, 'DER NEUSTART.', .12, 1],
+  [0.35, "WARUM", 0.2],
+  [0.69, "FÜHLT", 0.2],
+  [0.99, "SICH", 0.2],
+  [1.11, "PLÖTZLICH", 0.2],
+  [1.45, "ALLES", 0.2],
+  [1.79, "SO", 0.2],
+  [1.99, "LANGWEILIG", 0.2, 1],
+  [2.49, "AN?", 0.2],
+  [3.385, "BÜCHER", 0.12],
+  [4.165, "RAUSGEHEN", 0.12],
+  [4.825, "SOGAR", 0.12],
+  [4.985, "FREUNDE.", 0.12],
+  [5.837, "ALLES", 0.12],
+  [6.037, "FÜHLT", 0.12],
+  [6.337, "SICH", 0.12],
+  [6.457, "IRGENDWIE", 0.12],
+  [6.697, "GRAU", 0.12, 1],
+  [7.137, "AN.", 0.12],
+  [8.07, "SCHULD", 0.13],
+  [8.27, "BIST", 0.13],
+  [8.47, "NICHT", 0.13],
+  [8.71, "DU.", 0.13],
+  [9.327, "SONDERN", 0.13],
+  [9.587, "DOPAMIN", 0.13, 1],
+  [10.407, "DER", 0.13],
+  [10.567, "BOTENSTOFF", 0.13],
+  [11.047, "FÜR", 0.13],
+  [11.227, "ANTRIEB.", 0.13],
+  [12.362, "DOPAMIN", 0.1, 1],
+  [12.822, "IST", 0.1],
+  [13.002, "NICHT", 0.1],
+  [13.182, "GLÜCK.", 0.1],
+  [13.827, "ES", 0.1],
+  [13.987, "IST", 0.1],
+  [14.107, "LUST.", 0.1, 1],
+  [14.724, "DAS", 0.1],
+  [14.904, "WOLLEN", 0.1],
+  [15.164, "NICHT", 0.1],
+  [15.604, "DAS", 0.1],
+  [15.784, "GENIESSEN.", 0.1, 1],
+  [16.642, "SOBALD", 0.1],
+  [17.062, "DU", 0.1],
+  [17.122, "DEN", 0.1],
+  [17.282, "DONUT", 0.1],
+  [17.642, "ISST", 0.1],
+  [18.142, "FÄLLT", 0.1],
+  [18.262, "ES", 0.1],
+  [18.422, "SCHON", 0.1],
+  [18.582, "WIEDER.", 0.1],
+  [19.595, "AM", 0.085],
+  [19.735, "STÄRKSTEN", 0.085],
+  [20.215, "FEUERT", 0.085],
+  [20.615, "ES", 0.085],
+  [20.735, "BEI", 0.085],
+  [20.895, "DER", 0.085],
+  [20.975, "ERWARTUNG", 0.085, 1],
+  [21.755, "WENN", 0.085],
+  [21.835, "DAS", 0.085],
+  [21.995, "HANDY", 0.085],
+  [22.175, "VIBRIERT.", 0.085],
+  [23.069, "NICHT", 0.085],
+  [23.289, "BEI", 0.085],
+  [23.489, "DER", 0.085],
+  [23.609, "BELOHNUNG", 0.085],
+  [24.029, "SELBST.", 0.085],
+  [25.047, "UNBERECHENBARE", 0.09],
+  [25.827, "BELOHNUNGEN", 0.09],
+  [26.387, "WIRKEN", 0.09],
+  [26.727, "AM", 0.09],
+  [26.827, "STÄRKSTEN.", 0.09],
+  [27.79, "WIE", 0.09],
+  [27.95, "BEIM", 0.09],
+  [28.11, "SPIELAUTOMATEN.", 0.09, 1],
+  [29.337, "JEDER", 0.09],
+  [29.817, "SWIPE", 0.09],
+  [30.277, "IST", 0.09],
+  [30.437, "EIN", 0.09],
+  [30.617, "NEUER", 0.09],
+  [30.817, "DREH.", 0.09],
+  [31.803, "BEI", 0.1],
+  [31.943, "DAUERFEUER", 0.1],
+  [32.563, "PASST", 0.1],
+  [32.763, "SICH", 0.1],
+  [32.983, "DEIN", 0.1],
+  [33.143, "GEHIRN", 0.1],
+  [33.563, "AN.", 0.1],
+  [34.034, "ES", 0.1],
+  [34.194, "REGELT", 0.1],
+  [34.494, "REZEPTOREN", 0.1, 1],
+  [35.074, "HERUNTER.", 0.1],
+  [35.79, "DIE", 0.1],
+  [35.93, "EMPFINDLICHKEIT", 0.1],
+  [36.55, "SINKT.", 0.1, 1],
+  [37.64, "DIE", 0.1],
+  [37.8, "SCHWELLE", 0.1],
+  [38.14, "STEIGT.", 0.1, 1],
+  [38.874, "ALLTÄGLICHES", 0.1],
+  [39.554, "KOMMT", 0.1],
+  [39.734, "NICHT", 0.1],
+  [39.954, "MEHR", 0.1],
+  [40.114, "DRÜBER.", 0.1],
+  [40.931, "UND", 0.1],
+  [41.051, "DAS", 0.1],
+  [41.191, "FÜHLT", 0.1],
+  [41.471, "SICH", 0.1],
+  [41.611, "AN", 0.1],
+  [41.771, "WIE", 0.1],
+  [41.891, "LANGEWEILE.", 0.1, 1],
+  [43.142, "DIE", 0.1],
+  [43.402, "GUTE", 0.1],
+  [43.622, "NACHRICHT:", 0.1],
+  [44.362, "DAS", 0.1],
+  [44.502, "IST", 0.1],
+  [44.662, "UMKEHRBAR.", 0.1, 1],
+  [45.571, "WENIGER", 0.1],
+  [45.931, "DAUERREIZE", 0.1],
+  [46.611, "UND", 0.1],
+  [46.951, "NORMALE", 0.1],
+  [47.331, "DINGE", 0.1],
+  [47.591, "FÜHLEN", 0.1],
+  [47.991, "SICH", 0.1],
+  [48.131, "WIEDER", 0.1],
+  [48.351, "GUT", 0.1],
+  [48.591, "AN.", 0.1],
+  [49.511, "LANGEWEILE", 0.12, 1],
+  [50.071, "IST", 0.12],
+  [50.291, "KEIN", 0.12],
+  [50.511, "FEHLER.", 0.12],
+  [51.29, "SIE", 0.12],
+  [51.43, "IST", 0.12],
+  [51.61, "DER", 0.12],
+  [51.71, "NEUSTART.", 0.12, 1]
 ];
-const CAP_END = [3.9, 7.9, 12.95, 18.95, 24.9, 30.95, 37.95, 44.1, 52.1, 56.1];
 function capEnd(i) {
-  const s = CAPS[i][0]; let e = CAP_END.find(x => x > s);
-  for (let j = i + 1; j < CAPS.length; j++) if (CAPS[j][0] > s && !CAPS[j][4]) { e = Math.min(e, CAPS[j][0]); break; }
-  return e;
+  const st = CAPS[i][0], next = i + 1 < CAPS.length ? CAPS[i + 1][0] : DUR, cut = SHOTS.map(x => x[0]).find(x => x > st) ?? DUR;
+  return Math.min(next, cut);
 }
 function captions(t) {
   CAPS.forEach((c, i) => {
@@ -559,9 +680,27 @@ function sEnd(t, lt) {
   ctx.restore();
 }
 
-// Shot-Liste [start, szene]
-const SHOTS = [[0, sHook], [4, sGrey], [8, sBrain], [13, sLust], [19, sExpect], [25, sSlot], [31, sOverload], [38, sThreshold], [44, sRecover], [52, sEnd]];
+// Shot-Liste [start (echt, aus der Sprecherspur), szene, Anker [[echte lt, Original-lt], ...]]
+// Die Szenen sind in "Original-Zeit" gebaut (ORIG); Anker verzerren sie so, dass Schlüsselwörter auf die Aktion fallen.
+const ORIG = [0, 4, 8, 13, 19, 25, 31, 38, 44, 52, 56];
+const SHOTS = [
+  [0.0, sHook, []],
+  [3.135, sGrey, [[0.25, 0], [1.03, 0.75], [1.85, 1.5], [3.562, 2.2]]],
+  [7.82, sBrain, [[1.767, 2.3]]],
+  [12.112, sLust, [[1.995, 1.9], [5.17, 2.6], [5.53, 3.1]]],
+  [19.345, sExpect, [[1.63, 1.0], [4.264, 3.15]]],
+  [24.797, sSlot, [[3.313, 1.95], [5.02, 3.45]]],
+  [31.553, sOverload, [[2.481, 3.2], [2.941, 3.6], [4.997, 4.9]]],
+  [37.39, sThreshold, [[0.41, 0.3], [0.75, 1.9]]],
+  [42.892, sRecover, [[1.77, 2.0]]],
+  [49.261, sEnd, []]
+];
 const CUES = SHOTS.map(s => s[0]).filter(x => x > 0);
+function anchors(i) { const d = (i + 1 < SHOTS.length ? SHOTS[i + 1][0] : DUR) - SHOTS[i][0]; return [[0, 0], ...SHOTS[i][2], [d, ORIG[i + 1] - ORIG[i]]]; }
+function pw(A, x, from, to) { for (let k = 1; k < A.length; k++) if (x <= A[k][from] || k === A.length - 1) { const a = A[k - 1], b = A[k]; return a[to] + (b[to] - a[to]) * (x - a[from]) / (b[from] - a[from]); } }
+const toOrigLt = (i, lt) => pw(anchors(i), lt, 0, 1);
+// Original-Zeit (globale Zeit im alten 56-s-Raster) -> echte Videozeit, für die Effekt-Sounds
+function R(to) { let i = 0; while (i + 1 < SHOTS.length && to >= ORIG[i + 1]) i++; return SHOTS[i][0] + pw(anchors(i), to - ORIG[i], 1, 0); }
 
 // statisches Korn (einmal berechnet, deterministisch)
 const grain = document.createElement('canvas'); grain.width = 500; grain.height = 700;
@@ -571,11 +710,11 @@ function draw(frame) {
   const t = frame / FPS;
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.filter = 'none';
   let i = 0; while (i + 1 < SHOTS.length && t >= SHOTS[i + 1][0]) i++;
-  const t0 = SHOTS[i][0], d = (i + 1 < SHOTS.length ? SHOTS[i + 1][0] : DUR) - t0, lt = t - t0;
+  const t0 = SHOTS[i][0], lt = t - t0, lo = toOrigLt(i, lt);
   // Schnitt-"Punch": kurzer Zoom-Stoß wie in der Referenz
   const punch = i > 0 ? .07 * Math.exp(-lt * 9) : 0;
   ctx.save(); ctx.translate(W / 2, H / 2); ctx.scale(1 + punch, 1 + punch); ctx.translate(-W / 2, -H / 2);
-  SHOTS[i][1](t, lt, d);
+  SHOTS[i][1](ORIG[i] + lo, lo, ORIG[i + 1] - ORIG[i]);
   ctx.restore();
   // Vignette + Korn
   const vg = ctx.createRadialGradient(W / 2, H / 2, H * .35, W / 2, H / 2, H * .78); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(6,3,18,.45)');
@@ -596,33 +735,33 @@ function SCORE(ac) {
   const tone = (t, f, dur, type, g, f2, att = .005) => { const o = ac.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur); const gn = ac.createGain(); gn.gain.setValueAtTime(0, t); gn.gain.linearRampToValueAtTime(g, t + att); gn.gain.exponentialRampToValueAtTime(.001, t + dur); o.connect(gn).connect(comp); o.start(t); o.stop(t + dur + .05); };
   const chords = [[220, 261.63, 329.63], [174.61, 220, 261.63], [261.63, 329.63, 392], [196, 246.94, 293.66]], bass = [110, 87.31, 130.81, 98];
   const padBus = ac.createBiquadFilter(); padBus.type = 'lowpass'; padBus.frequency.value = 1400; const padG = ac.createGain(); padG.gain.value = .5; padBus.connect(padG).connect(comp);
-  for (let bar = 0; bar < 28; bar++) {
-    const t = bar * 2, ch = chords[bar % 4], last = bar === 27;
+  const NB = Math.ceil(DUR / 2);
+  for (let bar = 0; bar < NB; bar++) {
+    const t = bar * 2, ch = chords[bar % 4], last = bar === NB - 1;
     const chord = last ? [261.63, 329.63, 392, 523.25] : ch;
     for (const f of chord) for (const det of [-6, 6]) { const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = det; const g = ac.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.035, t + .4); g.gain.setValueAtTime(.035, t + 1.7); g.gain.linearRampToValueAtTime(0, t + (last ? 2.0 : 2.1)); o.connect(g).connect(padBus); o.start(t); o.stop(t + 2.2); }
-    const breakdown = t >= 44 && t < 48, intro = t < 4;
+    const breakdown = t >= 42 && t < 46, intro = t < 4;
     for (let b = 0; b < 4; b++) {
       const bt = t + b * BEAT;
-      if (!intro && !breakdown && !(t >= 52 && b % 2)) tone(bt, 150, .28, 'sine', .9, 42);
+      if (!intro && !breakdown && !(t >= 48 && b % 2)) tone(bt, 150, .28, 'sine', .9, 42);
       if (!intro && !breakdown) noise(bt + BEAT / 2, .05, 'highpass', 7500, .7, .18);
-      if (!intro && !breakdown && t < 52) for (const e of [0, .5]) tone(bt + BEAT * .5 + e * BEAT * .5 - BEAT * .25, bass[bar % 4] * (last ? 1.19 : 1), .2, 'triangle', .35);
+      if (!intro && !breakdown && t < 48) for (const e of [0, .5]) tone(bt + BEAT * .5 + e * BEAT * .5 - BEAT * .25, bass[bar % 4] * (last ? 1.19 : 1), .2, 'triangle', .35);
       if (intro || breakdown) tone(bt, bass[bar % 4] * 4, .5, 'sine', .08);
     }
   }
   // Effekte
   CUES.forEach(c => noise(c - .3, .4, 'bandpass', 400, 1.2, .3, 4000));
-  CAPS.forEach(c => tone(c[0], 1200, .05, 'sine', .07, 700));
-  tone(20.0, 1318.5, .7, 'sine', .35); tone(20.12, 1975.5, .8, 'sine', .3);                        // Benachrichtigung
-  for (let i = 0; i < 6; i++) tone(20.0 + i * .08, 170, .06, 'square', .12);                          // Vibration
-  tone(22.15, 880, .3, 'triangle', .25); tone(22.25, 1320, .5, 'triangle', .2);                      // geöffnet
-  [16.15, 16.6, 17.1].forEach(c => noise(c, .14, 'bandpass', 2600, 1.5, .5));                        // Biss
-  [25.45, 26.95, 28.45, 29.95].forEach((s, si) => { for (let k = 0; k < 16; k++) noise(s + k * .065 * (1 + k * .06), .03, 'bandpass', 3000, 4, .25); [0, .18, .36].forEach(d => tone(s + d + .9, 660 + d * 400, .15, 'square', .06)); });
-  for (let k = 0; k < 8; k++) tone(29.8 + k * .07, 880 * Math.pow(1.122, k), .25, 'triangle', .15);  // Jackpot
-  for (let i = 0; i < 26; i++) tone(31 + hash(i) * 3, 900 + hash(i + 5) * 900, .12, 'sine', .08);    // Reizflut
-  [34.6, 34.9, 35.3, 35.8].forEach(c => tone(c, 320, .35, 'sine', .3, 110));                    // Rezeptor weg
-  tone(38.3, 200, 1.6, 'sawtooth', .08, 420);                                                         // Schwelle steigt
-  tone(43.4, 110, 1.0, 'sine', .4, 55);                                                               // Langeweile
-  [46.2, 50.3, 54.8].forEach(c => { tone(c, 1046.5, 1.2, 'sine', .15); tone(c + .1, 1568, 1.2, 'sine', .1); });
+  tone(R(20.0), 1318.5, .7, 'sine', .35); tone(R(20.0) + .12, 1975.5, .8, 'sine', .3);                        // Benachrichtigung
+  for (let i = 0; i < 6; i++) tone(R(20.0) + i * .08, 170, .06, 'square', .12);                          // Vibration
+  tone(R(22.15), 880, .3, 'triangle', .25); tone(R(22.15) + .1, 1320, .5, 'triangle', .2);                      // geöffnet
+  [16.15, 16.6, 17.1].forEach(c => noise(R(c), .14, 'bandpass', 2600, 1.5, .5));                        // Biss
+  [25.45, 26.95, 28.45, 29.95].map(R).forEach((s, si) => { for (let k = 0; k < 16; k++) noise(s + k * .065 * (1 + k * .06), .03, 'bandpass', 3000, 4, .25); [0, .18, .36].forEach(d => tone(s + d + .9, 660 + d * 400, .15, 'square', .06)); });
+  for (let k = 0; k < 8; k++) tone(R(29.75) + k * .07, 880 * Math.pow(1.122, k), .25, 'triangle', .15);  // Jackpot
+  for (let i = 0; i < 26; i++) tone(R(31 + hash(i) * 3), 900 + hash(i + 5) * 900, .12, 'sine', .08);    // Reizflut
+  [34.6, 34.9, 35.3, 35.8].forEach(c => tone(R(c), 320, .35, 'sine', .3, 110));                    // Rezeptor weg
+  tone(R(38.3), 200, R(39.9) - R(38.3), 'sawtooth', .08, 420);                                                         // Schwelle steigt
+  tone(CAPS.find(c => c[1].startsWith('LANGEWEILE'))[0], 110, 1.0, 'sine', .4, 55);                                                               // Langeweile
+  ['UMKEHRBAR.', 'AN.', 'NEUSTART.'].map(w => CAPS.filter(c => c[1] === w).pop()[0]).forEach(c => { tone(c, 1046.5, 1.2, 'sine', .15); tone(c + .1, 1568, 1.2, 'sine', .1); });
 }
 
 window.draw = draw; window.FRAMES = FRAMES; window.FPS = FPS; window.CUES = CUES; window.SCORE = SCORE;
