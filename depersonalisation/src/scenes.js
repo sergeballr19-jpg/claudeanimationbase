@@ -302,8 +302,8 @@ const SCENES = [
   } },
   // 26. Pull back: the room is a set again, the watching self looks at it. "Wenn du dir selbst zuschaust,"
   { t0: ta(14, 4) - .1, capY: -410, sfx: 'whoosh', draw(t, lt) {
-    const k = eio(lt / 1.8);
-    const cam = camOf(lt, { x: lerp(-420, 0, k), y: lerp(-40, 40, k), z: lerp(2.4, .95, k) });
+    const k = eio(lt / 1.15);
+    const cam = camOf(lt, { x: lerp(-420, 0, k), y: lerp(-40, 40, k), z: lerp(2.2, .95, k) });
     drawBG(cam);
     withCam(cam, () => {
       rocksField(t, cam, ROCKS_B);
