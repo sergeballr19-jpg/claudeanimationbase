@@ -157,9 +157,9 @@ function grain(t) { // fine film grain so the flat shapes don't band
 }
 
 // ---------- kinetic captions: one word at a time, a colour sweep while it is spoken ----------
-const EMPH = new Set(['NICHT', 'MEINER?', 'ZUSCHAUST', 'DEPERSONALISATION', 'FREMD', 'KONTROLLE?', 'MERKST', 'STRESS', 'ANGST', 'SCHLAF', 'ABSTAND', 'VIELE', 'FREMDER', 'BODEN', 'RAUES', 'LAUT', 'JEMANDEM', 'WER', 'KOMMENTARE']);
+const EMPH = new Set(['KÖRPER', 'MEINER?', 'ZUSCHAUST', 'DEPERSONALISATION', 'FREMD', 'KONTROLLE?', 'MERKST', 'STRESS', 'ANGST', 'SCHLAF', 'ABSTAND', 'VIELE', 'KAUM', 'FREMDER', 'BODEN', 'RAUES', 'LAUT', 'JEMANDEM', 'WER', 'KOMMENTARE']);
 const WORDS = [];
-for (const L of LINES) L.words.forEach((w, i) => WORDS.push({ s: w[0].toUpperCase().replace(/\.\.\.|[.,]/g, ''), a: w[1], b: w[2], who: L.who, line: L.line, last: i === L.words.length - 1 }));
+for (const L of LINES) L.words.forEach((w, i) => WORDS.push({ s: w[0].toUpperCase().replace(/\.\.\.|[.,:]/g, ''), a: w[1], b: w[2], who: L.who, line: L.line, last: i === L.words.length - 1 }));
 WORDS.forEach((w, i) => { const n = WORDS[i + 1]; w.end = n && n.a - w.b < .45 ? n.a : w.b + (w.last ? .32 : .25); });
 let CAPTION_Y = 0; // scenes move the caption out of the way of their props
 function captions(t) {
