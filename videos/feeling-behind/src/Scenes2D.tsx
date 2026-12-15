@@ -117,7 +117,7 @@ const SittingFigure: React.FC<{t: number; scale: number; opacity: number}> = ({t
 // Scenes 2 + 3: icons fly out, tower, turn into cardboard, tip over
 export const IconsScene: React.FC = () => {
   const t = T();
-  const enter = prog(t, 6.25, 6.7);
+  const enter = 1;
   const orbit = prog(t, 12.05, 13.3, eInOut) - prog(t, 14.4, 15.3, eInOut);
   const exitFig = prog(t, 15.75, 16.25);
   const pressure = prog(t, 6.6, 11, eInOut) * (1 - prog(t, 13.8, 15));
@@ -334,7 +334,7 @@ export const RoadsScene: React.FC = () => {
           style={{
             position: 'absolute', left: 0, top: 1080 - Hh, width: 1920, height: Hh,
             transformOrigin: '50% 100%',
-            transform: `translateY(${80 - camDrift * 30}px) rotateX(68deg) translateY(${fly * 900}px) translateX(${-fly * 120}px)`,
+            transform: `translateY(${80 - camDrift * 30}px) rotateX(60deg) translateY(${fly * 900}px) translateX(${-fly * 120}px)`,
           }}
         >
           <svg width={1920} height={Hh} style={{overflow: 'visible'}}>

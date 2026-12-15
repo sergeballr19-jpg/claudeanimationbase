@@ -245,7 +245,7 @@ export const Bedroom3D: React.FC<{mode: 'night' | 'dawn'; t0: number}> = ({mode,
     const s2 = prog(lt, 1.95, 2.85, eInOut); // rise
     const mid: Pose = {...base, pelvis: [0, 0.66, 0.2], lean: 0.85, headTilt: -0.1, handL: [-0.2, 0.62, 0.52], handR: [0.2, 0.62, 0.52], footL: [-0.14, 0.1, 0.4], footR: [0.15, 0.1, 0.38]};
     const stand: Pose = {
-      ...base, pelvis: [0, 0.96, 0.32], lean: 0.04, headTilt: -0.04,
+      ...base, pelvis: [0, 1.0, 0.32], lean: 0.04, headTilt: -0.04,
       handL: [-0.26, 0.42, 0.3], handR: [0.26, 0.42, 0.34],
       footL: [-0.12, 0.1, 0.34], footR: [0.13, 0.1, 0.33],
       elbowPole: [[-0.3, 0, -1], [0.3, 0, -1]], yaw: 0.85,
@@ -256,7 +256,7 @@ export const Bedroom3D: React.FC<{mode: 'night' | 'dawn'; t0: number}> = ({mode,
     const st = prog(lt, 2.75, 3.4, eInOut);
     const lift = Math.sin(clamp((lt - 2.75) / 0.65) * Math.PI);
     pose.footR = [0.13, 0.1 + lift * 0.13, lerp(0.33, 0.78, st)];
-    pose.pelvis = [0, 0.96 + lift * 0.02 - (s2 < 1 ? (1 - s2) * 0 : 0), lerp(pose.pelvis[2], 0.6, prog(lt, 2.8, 3.6, eInOut))];
+    pose.pelvis = [0, 1.0 + lift * 0.02 - (s2 < 1 ? (1 - s2) * 0 : 0), lerp(pose.pelvis[2], 0.6, prog(lt, 2.8, 3.6, eInOut))];
     if (s2 < 1) pose.pelvis = mixPose(mixPose(base, mid, s1), stand, s2).pelvis;
     const sw = Math.sin(clamp((lt - 2.75) / 0.8) * Math.PI);
     pose.handL = [-0.26, 0.42 + sw * 0.03, pose.handL[2] + sw * 0.1];
@@ -266,18 +266,23 @@ export const Bedroom3D: React.FC<{mode: 'night' | 'dawn'; t0: number}> = ({mode,
     // hands follow pelvis z in stand
     pose.handL[2] += pose.pelvis[2] - 0.32 > 0 && s2 >= 0.6 ? pose.pelvis[2] - 0.32 : 0;
     pose.handR[2] += pose.pelvis[2] - 0.32 > 0 && s2 >= 0.6 ? pose.pelvis[2] - 0.32 : 0;
-    pose.footL = [pose.footL[0], pose.footL[1], pose.footL[2]];
+    const fl = prog(lt, 3.45, 4.15, eInOut);
+    const liftL = Math.sin(clamp((lt - 3.45) / 0.7) * Math.PI);
+    pose.footL = [pose.footL[0], pose.footL[1] + liftL * 0.06, lerp(pose.footL[2], 0.66, fl)];
+    pose.pelvis = [pose.pelvis[0], pose.pelvis[1], pose.pelvis[2] + fl * 0.06];
+    pose.headTilt = lerp(pose.headTilt, -0.12, prog(lt, 3.6, 5.0, eInOut));
     doorGlow = 0.55 + 0.45 * prog(lt, 1.5, 4.5);
     const k = prog(lt, 0, 9.15, (x) => x);
     cam = {
-      pos: [lerp(-2.1, -1.55, k), lerp(1.35, 1.2, k), lerp(3.7, 3.1, k)],
-      look: [lerp(0.3, 0.55, k), lerp(0.78, 0.92, k), lerp(0.2, 0.45, k)],
-      fov: 38,
+      pos: [lerp(-2.7, -2.25, k), lerp(1.25, 1.2, k), lerp(4.6, 4.05, k)],
+      look: [lerp(0.45, 0.65, k), lerp(1.12, 1.1, k), lerp(0.3, 0.5, k)],
+      fov: 40,
     };
     phone = {pos: [-0.38, 0.515, -0.25], rot: [Math.PI / 2, 0, 0.4], screen: Math.max(0, 0.25 - lt * 0.2)};
-    ambient = 0.7;
+    ambient = 1.0;
   }
 
+  const spotTarget = useMemo(() => { const o = new THREE.Object3D(); o.position.set(0.4, 0, 0.6); return o; }, []);
   const camera = useMemo(() => new THREE.PerspectiveCamera(38, width / height, 0.05, 50), [width, height]);
   camera.position.set(...cam.pos);
   camera.fov = cam.fov;
@@ -333,9 +338,9 @@ export const Bedroom3D: React.FC<{mode: 'night' | 'dawn'; t0: number}> = ({mode,
         <>
           <spotLight
             position={[3.6, 1.6, 1.0]}
-            target-position={[0.4, 0, 0.6]}
+            target={spotTarget}
             color={COLORS.hope}
-            intensity={doorGlow * 55}
+            intensity={doorGlow * 260}
             distance={9}
             angle={0.75}
             penumbra={0.9}
@@ -345,10 +350,11 @@ export const Bedroom3D: React.FC<{mode: 'night' | 'dawn'; t0: number}> = ({mode,
             shadow-mapSize-height={2048}
             shadow-bias={-0.0015}
           />
-          <pointLight position={[2.2, 1.2, 0.9]} color={COLORS.hope} intensity={doorGlow * 2.2} distance={5} decay={2} />
+          <pointLight position={[2.2, 1.2, 0.9]} color={COLORS.hope} intensity={doorGlow * 6} distance={6} decay={2} />
           <Glow pos={[2.55, 1.0, 0.9]} color={COLORS.hope} size={3.2} opacity={0.35 * doorGlow} />
         </>
       )}
+      <primitive object={spotTarget} />
       <Room mats={mats} doorGlow={doorGlow} />
       <Figure pose={pose} mat={mats.figure} />
     </ThreeCanvas>
