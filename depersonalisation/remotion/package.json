@@ -1,0 +1,25 @@
+{
+  "name": "remotion",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "engine": "node scripts/build-engine.mjs",
+    "studio": "npm run engine && remotion studio src/index.ts",
+    "stills": "npm run engine && remotion still src/index.ts Depersonalisation",
+    "render": "npm run engine && remotion render src/index.ts Depersonalisation out/depersonalisation.mp4"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@remotion/cli": "^4.0.550",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.550"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "typescript": "^7.0.2"
+  },
+  "private": true
+}
