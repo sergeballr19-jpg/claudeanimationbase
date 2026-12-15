@@ -1,0 +1,97 @@
+[
+ {
+  "at": 0.0,
+  "file": "rain.mp3",
+  "gainDb": 16
+ },
+ {
+  "at": 5.32,
+  "file": "whoosh.mp3",
+  "gainDb": 10
+ },
+ {
+  "at": 10.45,
+  "file": "reveal.mp3",
+  "gainDb": -5
+ },
+ {
+  "at": 17.166,
+  "file": "creak.mp3",
+  "gainDb": -11
+ },
+ {
+  "at": 22.066,
+  "file": "click.mp3",
+  "gainDb": 6
+ },
+ {
+  "at": 26.136,
+  "file": "pop.mp3",
+  "gainDb": -7
+ },
+ {
+  "at": 26.736,
+  "file": "pop.mp3",
+  "gainDb": -7
+ },
+ {
+  "at": 27.816,
+  "file": "pop.mp3",
+  "gainDb": -7
+ },
+ {
+  "at": 34.116,
+  "file": "shutter.mp3",
+  "gainDb": -7
+ },
+ {
+  "at": 39.753,
+  "file": "thump.mp3",
+  "gainDb": -3
+ },
+ {
+  "at": 42.046,
+  "file": "rain.mp3",
+  "gainDb": 10
+ },
+ {
+  "at": 42.383,
+  "file": "pop.mp3",
+  "gainDb": -13
+ },
+ {
+  "at": 42.73,
+  "file": "pop.mp3",
+  "gainDb": -13
+ },
+ {
+  "at": 42.863,
+  "file": "pop.mp3",
+  "gainDb": -13
+ },
+ {
+  "at": 42.983,
+  "file": "pop.mp3",
+  "gainDb": -13
+ },
+ {
+  "at": 47.753,
+  "file": "rain.mp3",
+  "gainDb": 8
+ },
+ {
+  "at": 49.39,
+  "file": "whoosh.mp3",
+  "gainDb": 10
+ },
+ {
+  "at": 51.193,
+  "file": "boom.mp3",
+  "gainDb": -9
+ },
+ {
+  "at": 53.483,
+  "file": "pop.mp3",
+  "gainDb": -7
+ }
+]

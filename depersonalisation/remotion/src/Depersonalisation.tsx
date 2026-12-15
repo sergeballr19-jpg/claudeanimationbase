@@ -19,7 +19,8 @@ export const Depersonalisation: React.FC = () => {
 
   useLayoutEffect(() => {
     if (!fontsReady || !ref.current) return;
-    if (!engine.current) engine.current = createEngine(ref.current);
+    // a CPU-backed canvas: every frame is fully drawn before Remotion takes its screenshot
+    if (!engine.current) { ref.current.getContext('2d', { willReadFrequently: true }); engine.current = createEngine(ref.current); }
     engine.current.draw(frame);
     continueRender(handle);
   }, [frame, fontsReady, handle]);

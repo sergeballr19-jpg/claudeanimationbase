@@ -7,30 +7,34 @@ def load(n):
     w = wave.open(f'{D}/audio/{n}.wav'); a = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32) / 32768
     words = json.load(open(f'{D}/audio/{n}.words.json'))
     lines, cur = [], []
-    for t, s, e in words:
-        if t == '|': lines.append(cur); cur = []
-        else: cur.append((t, s, e))
+    for w in words:
+        if w[0] == '|': lines.append(cur); cur = []
+        else: cur.append(tuple(w))
     if cur: lines.append(cur)
     return a, lines
 A = {'M': load('mira'), 'N': load('nebel')}
 # loudness match: RMS of speech
 for k in A:
     a = A[k][0]; rms = np.sqrt(np.mean(a[np.abs(a) > 0.02] ** 2)); A[k] = (a * (0.12 / rms), A[k][1])
-ORDER = [('M',0),('N',0),('M',1),('N',1),('M',2),('N',2),('M',3),('N',3),('M',4),('N',4),('M',5),('N',5),('M',6),('N',6),('M',7),('N',7),('N',8)]
+# Depersonalisation: the 16 script lines in spoken order (M = Mira, N = the glass hoodie)
+ORDER = [('M',0),('N',0),('M',1),('N',1),('N',2),('M',2),('N',3),('M',3),('N',4),('N',5),('N',6),('M',4),('N',7),('N',8),('N',9),('N',10)]
 # extra breath (seconds) after a line
-GAP = {('N',1):.45, ('N',2):.35, ('N',3):.3, ('N',5):.7, ('M',6):.3, ('N',7):.8}
-out, timeline, t = [], [], 0.45
+GAP = {('M',0):.2, ('N',0):.35, ('N',1):.65, ('N',2):.35, ('N',3):.5, ('M',3):.1, ('N',4):.45, ('N',5):.45, ('N',6):.45, ('N',7):.5, ('N',8):.75, ('N',9):.7}
+out, timeline, t = [], [], 0.35
 out.append(np.zeros(int(SR * t), np.float32))
 for li, (who, i) in enumerate(ORDER):
     a, lines = A[who]; ln = lines[i]
-    s0, s1 = max(0, ln[0][1] - .1), ln[-1][2] + .14
+    # a line's last word already carries its trailing silence; never cut into the neighbours
+    prev_end = lines[i - 1][-1][2] if i > 0 else 0
+    next_start = lines[i + 1][0][1] if i + 1 < len(lines) else len(a) / SR
+    s0 = max(prev_end, ln[0][1] - .08, 0); s1 = min(ln[-1][2] + .04, next_start - .01)
     seg = a[int(s0 * SR):int(s1 * SR)].copy()
     f = int(.012 * SR); seg[:f] *= np.linspace(0, 1, f); seg[-f*3:] *= np.linspace(1, 0, f*3)
     timeline.append({'who': who, 'line': li, 't0': round(t, 3), 't1': round(t + s1 - s0, 3),
                      'words': [[w, round(t + ws - s0, 3), round(t + we - s0, 3)] for w, ws, we in ln]})
     out.append(seg); t += len(seg) / SR
-    g = .28 + GAP.get((who, i), 0); out.append(np.zeros(int(SR * g), np.float32)); t += g
-tail = 2.6; out.append(np.zeros(int(SR * tail), np.float32)); t += tail
+    g = .3 + GAP.get((who, i), 0); out.append(np.zeros(int(SR * g), np.float32)); t += g
+tail = 4.4; out.append(np.zeros(int(SR * tail), np.float32)); t += tail
 v = np.concatenate(out); v = v / max(1e-6, np.abs(v).max()) * 0.89
 w = wave.open(f'{D}/audio/voice.wav', 'w'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
 w.writeframes((v * 32767).astype(np.int16).tobytes()); w.close()
