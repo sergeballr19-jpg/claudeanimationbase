@@ -1,0 +1,261 @@
+{
+ "segs": [
+  {
+   "id": 0,
+   "spk": "D",
+   "src": "D0",
+   "s": 0.25,
+   "e": 3.459,
+   "text": "Moment mal warum sind alle in meinem Alter schon weiter?"
+  },
+  {
+   "id": 1,
+   "spk": "M",
+   "src": "M0",
+   "s": 3.719,
+   "e": 5.79,
+   "text": "Weil du sie gerade durch mich anschaust."
+  },
+  {
+   "id": 2,
+   "spk": "D",
+   "src": "D1",
+   "s": 6.05,
+   "e": 6.899,
+   "text": "Wer bist du?"
+  },
+  {
+   "id": 3,
+   "spk": "M",
+   "src": "M1",
+   "s": 7.349,
+   "e": 8.51,
+   "text": "Ich bin der Vergleich."
+  },
+  {
+   "id": 4,
+   "spk": "M",
+   "src": "M2",
+   "s": 8.86,
+   "e": 15.005,
+   "text": "Ich zeige dir die besten zehn Sekunden von allen anderen und daneben dein ganzes Leben mit allem Chaos."
+  },
+  {
+   "id": 5,
+   "spk": "D",
+   "src": "D2",
+   "s": 15.265,
+   "e": 17.171,
+   "text": "Hei\u00dft das, ich bin zu sp\u00e4t dran?"
+  },
+  {
+   "id": 6,
+   "spk": "M",
+   "src": "M3",
+   "s": 17.431,
+   "e": 19.308,
+   "text": "Nein, schau mal hinter die Bilder."
+  },
+  {
+   "id": 7,
+   "spk": "M",
+   "src": "M4",
+   "s": 19.508,
+   "e": 22.008,
+   "text": "Niemand postet die N\u00e4chte, in denen er geweint hat."
+  },
+  {
+   "id": 8,
+   "spk": "M",
+   "src": "M5",
+   "s": 22.208,
+   "e": 24.618,
+   "text": "Niemand postet den Plan, der nicht geklappt hat."
+  },
+  {
+   "id": 9,
+   "spk": "D",
+   "src": "D3",
+   "s": 24.878,
+   "e": 27.285,
+   "text": "Aber warum f\u00fchlt sich das so echt an?"
+  },
+  {
+   "id": 10,
+   "spk": "M",
+   "src": "M6",
+   "s": 27.545,
+   "e": 29.599,
+   "text": "Dein Gehirn vergleicht automatisch."
+  },
+  {
+   "id": 11,
+   "spk": "M",
+   "src": "M7",
+   "s": 29.799,
+   "e": 32.924,
+   "text": "Ein Psychologe hat das schon 1954 beschrieben."
+  },
+  {
+   "id": 12,
+   "spk": "M",
+   "src": "M8",
+   "s": 33.124,
+   "e": 37.271,
+   "text": "Fr\u00fcher waren das ein paar Leute im Dorf, heute Tausende jeden Abend."
+  },
+  {
+   "id": 13,
+   "spk": "M",
+   "src": "M9",
+   "s": 37.471,
+   "e": 38.899,
+   "text": "Und fast alle f\u00fchlen das."
+  },
+  {
+   "id": 14,
+   "spk": "M",
+   "src": "M10",
+   "s": 39.099,
+   "e": 40.582,
+   "text": "Auch die, die du beneidest."
+  },
+  {
+   "id": 15,
+   "spk": "M",
+   "src": "M11",
+   "s": 40.782,
+   "e": 42.407,
+   "text": "Nachts bin ich am lautesten."
+  },
+  {
+   "id": 16,
+   "spk": "M",
+   "src": "M12",
+   "s": 42.607,
+   "e": 44.053,
+   "text": "M\u00fcde glaubst du mir mehr."
+  },
+  {
+   "id": 17,
+   "spk": "D",
+   "src": "D4",
+   "s": 44.313,
+   "e": 45.577,
+   "text": "Was hilft dagegen?"
+  },
+  {
+   "id": 18,
+   "spk": "M",
+   "src": "M13",
+   "s": 45.837,
+   "e": 46.48,
+   "text": "Erstens:"
+  },
+  {
+   "id": 19,
+   "spk": "M",
+   "src": "M14",
+   "s": 46.6,
+   "e": 48.582,
+   "text": "Handy weg, bevor du schlafen gehst."
+  },
+  {
+   "id": 20,
+   "spk": "M",
+   "src": "M15",
+   "s": 48.782,
+   "e": 53.354,
+   "text": "In einer Studie begrenzten Studierende Social Media auf drei\u00dfig Minuten t\u00e4glich."
+  },
+  {
+   "id": 21,
+   "spk": "M",
+   "src": "M16",
+   "s": 53.554,
+   "e": 55.804,
+   "text": "Nach drei Wochen waren sie weniger einsam."
+  },
+  {
+   "id": 22,
+   "spk": "M",
+   "src": "M17",
+   "s": 56.004,
+   "e": 56.682,
+   "text": "Zweitens:"
+  },
+  {
+   "id": 23,
+   "spk": "M",
+   "src": "M18",
+   "s": 56.802,
+   "e": 58.856,
+   "text": "Vergleich dich mit dir von letztem Jahr."
+  },
+  {
+   "id": 24,
+   "spk": "M",
+   "src": "M19",
+   "s": 59.056,
+   "e": 59.699,
+   "text": "Drittens:"
+  },
+  {
+   "id": 25,
+   "spk": "M",
+   "src": "M20",
+   "s": 59.819,
+   "e": 61.265,
+   "text": "Ein kleiner Schritt heute."
+  },
+  {
+   "id": 26,
+   "spk": "M",
+   "src": "M21",
+   "s": 61.465,
+   "e": 62.126,
+   "text": "Nur einer."
+  },
+  {
+   "id": 27,
+   "spk": "M",
+   "src": "M22",
+   "s": 62.326,
+   "e": 65.274,
+   "text": "Und wenn es dich oft runterzieht, rede mit jemandem dar\u00fcber."
+  },
+  {
+   "id": 28,
+   "spk": "D",
+   "src": "D5",
+   "s": 65.534,
+   "e": 66.308,
+   "text": "Okay."
+  },
+  {
+   "id": 29,
+   "spk": "D",
+   "src": "D6",
+   "s": 66.558,
+   "e": 68.237,
+   "text": "Ich bin also nicht zu sp\u00e4t."
+  },
+  {
+   "id": 30,
+   "spk": "M",
+   "src": "M23",
+   "s": 68.497,
+   "e": 71.016,
+   "text": "Nein, du bist nur auf deinem eigenen Weg."
+  },
+  {
+   "id": 31,
+   "spk": "M",
+   "src": "M24",
+   "s": 71.566,
+   "e": 72.245,
+   "text": "Gute Nacht."
+  }
+ ],
+ "total": 74.445
+}
