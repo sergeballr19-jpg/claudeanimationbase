@@ -9,8 +9,8 @@ cues=[
  ('whoosh',11.3+W,-15),('whoosh',11.55+W,-9),
  ('pop',13.03,-11),('cash',12.95,-9),
  ('whoosh',14.62+W,-10),('whoosh',15.77+W,-12),('stamp',16.42,-7),('cash',16.2,-8),('sparkle',16.55,-6),
- ('whoosh',18.15+W,-10),('sparkle',18.3,-3),('sparkle',19.3,-8),('whoosh',20.4+W,-14),
- ('pop',20.95,-13),('pop',21.2,-13),('pop',21.9,-10),('click',22.75,-8),('sparkle',22.85,-7),
+ ('whoosh',18.15+W,-10),('sparkle',18.3,-3),('sparkle',19.8,-8),('whoosh',20.9+W,-14),
+ ('pop',21.45,-13),('pop',21.7,-13),('pop',22.4,-10),('click',23.25,-8),('sparkle',23.35,-7),
 ]
 args=['ffmpeg','-y','-v','error']
 for f,_,_ in cues: args+=['-i',f'../nivea/sfx/{f}.wav']
