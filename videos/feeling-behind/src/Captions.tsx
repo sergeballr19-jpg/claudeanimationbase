@@ -41,8 +41,8 @@ export const Captions: React.FC = () => {
         const lastIdx = c.to2 ?? c.to;
         const next = CHUNKS[ci + 1];
         const end = next ? Math.min(WORDS[next.from].s - 0.1, WORDS[lastIdx].e + 1.1) : 999;
-        if (t < start - 0.05 || t > end + 0.3) return null;
-        const out = next ? prog(t, end - 0.12, end + 0.12) : 0;
+        if (t < start - 0.05 || t > end + 0.02) return null;
+        const out = next ? prog(t, end - 0.16, end) : 0;
         return (
           <div
             key={ci}

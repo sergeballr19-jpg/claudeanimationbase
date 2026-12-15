@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "studio": "remotion studio",
-    "render": "remotion render src/index.ts Main out/feeling-behind.mp4 --gl=swangle"
+    "render": "remotion render src/index.ts Main out/render_raw.mp4 --concurrency=4 && ffmpeg -y -i out/render_raw.mp4 -c:v copy -af loudnorm=I=-16:TP=-1.5:LRA=11 -ar 48000 -c:a aac -b:a 192k feeling-behind.mp4"
   },
   "dependencies": {
     "@fontsource/nunito": "^5.3.1",
