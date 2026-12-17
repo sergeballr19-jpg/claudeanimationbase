@@ -28,11 +28,11 @@ Contact sheet of single frames: `node tools/stills.mjs 30,120,300 out/sheet.png 
 
 ## Layout
 
-- `src/HimalyAd.tsx` – scene sequencing, transitions (whip pan, glitch, zoom-through, match cut), SFX cue list, VO
+- `src/HimalyAd.tsx` – scene sequencing, transitions (whip pan, glitch, zoom-through, match cut), SFX cue list (`SFX_GAIN` sets the overall effect level), VO
 - `src/scenes/Scene1–5.tsx` – the five scenes
 - `src/characters/` – Leon, Goldi, Alte Waage (original SVG characters with eyes/brows/mouth rigs)
 - `src/product/` – Himaly scale (from the product photo: black glass, grey rim, 4 brushed-silver sensors, logo, hidden LED display), phone, illustrative app UI
 - `src/captions.ts` – word timings from the ElevenLabs alignment → subtitle chunks
-- `public/vo/` – voice-over takes · `public/sfx/` – SFX, regenerate with `python3 tools/gen_sfx.py public/sfx`
+- `public/vo/` – voice-over takes (`voN.mp3` = original ElevenLabs take, `voN_loud.wav` = compressed + normalised to −14 LUFS, used in the mix) · `public/sfx/` – SFX, regenerate with `python3 tools/gen_sfx.py public/sfx`
 
 No invented features, medical claims, testimonials or results: the app values are example data and labelled as such, and body values are called estimates.

@@ -13,6 +13,9 @@ import { Streaks } from "./fx";
 
 ensureFonts();
 
+/** overall sound-effect level (0.5 ≈ −6 dB), kept well under the voice */
+const SFX_GAIN = 0.5;
+
 /** [global frame, sfx name, volume] — sound effects only, no music */
 const SFX: [number, string, number][] = [
   // scene 1
@@ -135,13 +138,13 @@ export const HimalyAd: React.FC = () => {
       {/* voice-over */}
       {VO_START.map((s, i) => (
         <Sequence key={i} from={Math.round(s * 30)} name={`VO ${i + 1}`}>
-          <Audio src={staticFile(`vo/vo${i + 1}.mp3`)} volume={1} />
+          <Audio src={staticFile(`vo/vo${i + 1}_loud.wav`)} volume={1} />
         </Sequence>
       ))}
       {/* sound effects */}
       {SFX.map(([at, name, vol], i) => (
         <Sequence key={`s${i}`} from={at} durationInFrames={75} name={`sfx ${name}`}>
-          <Audio src={staticFile(`sfx/${name}.wav`)} volume={vol} />
+          <Audio src={staticFile(`sfx/${name}.wav`)} volume={vol * SFX_GAIN} />
         </Sequence>
       ))}
     </AbsoluteFill>
