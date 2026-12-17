@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Der letzte Deal – Animierte Vorschau</title>
+<meta name="claude:search" content="Animierte 2D-Kurzfilm-Vorschau eines stummen Mafia-Krimis in sechs Szenen mit sieben gezeichneten Figuren in schwarzen Anzügen, deren Namen über den Köpfen stehen. Man spielt den Film ab, spult, springt zu Szenen und liest Regie-Notizen, Freeze-Posen und einen Bühnenplan von oben. Düsterer Film-Noir-Look mit Soundeffekten, wie ein animiertes Storyboard oder Animatic.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0c0b0b;--panel:#161414;--line:#2b2726;--ink:#ece6df;--mut:#a39a91;--acc:#c8323c;--c1:#7cc8ff;--c2:#ff5a5a;--c0:#ffd23a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+header{max-width:1240px;margin:0 auto;padding:22px 16px 10px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px}
+h1{font:700 clamp(32px,5vw,48px)/1.05 Oswald,Impact,sans-serif;margin:0;letter-spacing:.04em}
+header p{margin:0;color:var(--mut);font-size:15px}
+main{max-width:1240px;margin:0 auto;padding:0 16px 40px}
+#player{background:#000;border-radius:10px;overflow:hidden;border:1px solid var(--line);position:relative}
+#player.pseudo{position:fixed;inset:0;z-index:50;border-radius:0;display:flex;flex-direction:column;justify-content:center}
+#player:fullscreen{display:flex;flex-direction:column;justify-content:center;border-radius:0}
+#film{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#000}
+#player:fullscreen #film,#player.pseudo #film{max-height:calc(100vh - 112px)}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;background:#111}
+button,select{font:600 15px Inter,sans-serif;color:var(--ink);background:#221f1e;border:1px solid #3a3533;border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer}
+button:hover{background:#2d2927}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--c0);outline-offset:2px}
+button.on{background:var(--acc);border-color:var(--acc)}
+#play{min-width:120px;background:var(--acc);border-color:var(--acc)}
+#time{font-variant-numeric:tabular-nums;color:var(--mut);margin-inline:4px;font-size:15px}
+.grow{flex:1}
+#tl{position:relative;height:34px;margin:0 12px 2px}
+#segs{position:absolute;inset:12px 0;display:flex;border-radius:5px;overflow:hidden}
+#segs i{display:block;height:100%;border-right:2px solid #000;position:relative}
+#segs b{position:absolute;top:0;bottom:0;background:rgba(255,255,255,.55)}
+#scrub{position:absolute;inset:0;width:100%;margin:0;appearance:none;-webkit-appearance:none;background:transparent;cursor:pointer;height:34px}
+#scrub::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:30px;border-radius:4px;background:#fff;border:2px solid #000}
+#scrub::-moz-range-thumb{width:14px;height:28px;border-radius:4px;background:#fff;border:2px solid #000}
+#scenes{display:flex;flex-wrap:wrap;gap:6px;padding:4px 12px 12px;background:#111}
+#scenes button{flex:1 1 150px;text-align:left;font-weight:600;font-size:14px;line-height:1.2;padding:6px 10px}
+#scenes button small{display:block;color:var(--mut);font-weight:400;font-size:13px}
+#scenes button.cur{border-color:var(--c0);box-shadow:inset 0 -3px 0 var(--c0)}
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;margin-top:18px}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+section.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+h2{font:600 26px/1.1 Oswald,sans-serif;margin:0 0 4px;letter-spacing:.02em}
+h3{font:600 18px/1.2 Oswald,sans-serif;margin:16px 0 8px;letter-spacing:.03em;color:#fff}
+.meta{color:var(--mut);font-size:14px;margin:0 0 10px}
+#beats{list-style:none;margin:0;padding:0}
+#beats li{display:grid;grid-template-columns:3.4em minmax(0,1fr);gap:8px;padding:6px 8px;border-radius:6px;color:var(--mut);font-size:15px}
+#beats li span{font-variant-numeric:tabular-nums;color:#776f68}
+#beats li.now{background:#2a1517;color:#fff}
+#beats li.now span{color:var(--c0)}
+#beats li.fz{font-weight:600}
+#plan{width:100%;height:auto;display:block;background:#0f0e0e;border-radius:8px;border:1px solid var(--line)}
+.cam{font-size:15px;color:var(--ink);margin:8px 0 0}
+#roles{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-top:10px}
+.role{background:#1c1918;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:14.5px}
+.role h4{margin:0 0 4px;font:700 17px Inter,sans-serif}
+.role p{margin:3px 0;color:#d7cfc7}
+.role em{font-style:normal;color:var(--mut)}
+.role.off{opacity:.45}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);font-weight:600}
+ul.props{margin:6px 0 0;padding-left:20px}
+.note{color:var(--mut);font-size:14px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px;margin-top:18px}
+kbd{font:600 13px Inter;background:#2a2625;border:1px solid #3d3836;border-radius:4px;padding:1px 6px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+  <h1>DER LETZTE DEAL</h1>
+  <p>Animierte Vorschau (ca. 90 s) unseres 7-Minuten-Kurzfilms · ohne Worte, nur Mimik, Gestik und Freeze</p>
+</header>
+<main>
+  <div id="player">
+    <svg id="film" viewBox="0 0 1600 900" role="img" aria-label="Animierter Film: Der letzte Deal"></svg>
+    <div id="tl"><div id="segs"></div><input id="scrub" type="range" min="0" max="1000" step="1" value="0" aria-label="Zeitleiste"></div>
+    <div class="bar">
+      <button id="play">▶ Abspielen</button>
+      <button id="restart" title="Von vorn">↺ Von vorn</button>
+      <button id="loop" title="Am Ende automatisch wiederholen">⟲ Wiederholen</button>
+      <span id="time">0:00 / 0:00</span>
+      <span class="grow"></span>
+      <select id="speed" aria-label="Tempo"><option value="1">Tempo 1×</option><option value="0.75">Tempo 0.75×</option><option value="0.5">Tempo 0.5× (zum Üben)</option></select>
+      <button id="snd" class="on" title="Soundeffekte an/aus">🔊 Ton an</button>
+      <button id="fs">⛶ Vollbild</button>
+    </div>
+    <div id="scenes"></div>
+  </div>
+
+  <div class="grid">
+    <section class="card">
+      <h2 id="sTitle">Szene 1 – Die Vorbereitung</h2>
+      <p class="meta" id="sMeta"></p>
+      <h3>Was gerade passiert</h3>
+      <ol id="beats"></ol>
+    </section>
+    <section class="card">
+      <h2>Bühnenplan von oben</h2>
+      <p class="meta">Live: wer gerade wo steht, wohin er schaut (Strich) und wo die Kamera steht.</p>
+      <svg id="plan" viewBox="0 0 360 250" aria-label="Bühnenplan"></svg>
+      <p class="cam" id="sCam"></p>
+    </section>
+  </div>
+
+  <section class="card" style="margin-top:18px">
+    <h2>Eure Rollen in dieser Szene</h2>
+    <p class="meta">Aktion, Gesichtsausdruck und genaue Freeze-Pose für jede Person.</p>
+    <div id="roles"></div>
+  </section>
+
+  <div class="two">
+    <section class="card">
+      <h2>Rollenverteilung</h2>
+      <table class="stack"><thead><tr><th>Person</th><th>Rolle</th><th>Charakter</th></tr></thead><tbody id="cast"></tbody></table>
+      <p class="note">Juan ist bewusst die siebte, unabhängige Figur: zwei gleich große Clans mit je drei Mitgliedern.</p>
+    </section>
+    <section class="card">
+      <h2>Mimik und Gestik</h2>
+      <table class="stack"><thead><tr><th>Emotion</th><th>Darstellung</th></tr></thead><tbody>
+        <tr><td>Macht</td><td>Aufrechte Haltung, langsame Bewegungen</td></tr>
+        <tr><td>Wut</td><td>Angespannte Gesichtszüge, geballte Fäuste</td></tr>
+        <tr><td>Misstrauen</td><td>Seitliche Blicke, verschränkte Arme</td></tr>
+        <tr><td>Angst</td><td>Große Augen, Zurückweichen</td></tr>
+        <tr><td>Verrat</td><td>Nervöse Blicke, falsches Lächeln</td></tr>
+        <tr><td>Enttäuschung</td><td>Gesenkter Kopf, hängende Schultern</td></tr>
+      </tbody></table>
+      <h3>Requisiten und Bearbeitung</h3>
+      <ul class="props">
+        <li>Schwarze Kleidung oder Anzüge</li>
+        <li>Tisch und Stühle</li>
+        <li>Leerer Koffer als symbolische Requisite</li>
+        <li>Texteinblendungen für die Zeitsprünge</li>
+        <li>Im echten Film: Freeze-Szenen von je 5–8 Sekunden und spannende instrumentale Hintergrundmusik (laut Vorlage). Diese Vorschau ist bewusst ohne Musik und mit kurzen 2–3-s-Freezes.</li>
+        <li>Das Geschäft bleibt nur angedeutet: keine echten Substanzen, keine Waffen.</li>
+      </ul>
+      <p class="note">Tastatur: <kbd>Leertaste</kbd> Play/Pause · <kbd>←</kbd>/<kbd>→</kbd> 3 s · <kbd>1</kbd>–<kbd>6</kbd> Szene · <kbd>F</kbd> Vollbild</p>
+    </section>
+  </div>
+</main>
+
+<script>
+{
+/* ================= helpers ================= */
+const NS='http://www.w3.org/2000/svg';
+const E=(tag,attrs={},parent)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e};
+const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,u)=>a+(b-a)*u;
+const ease=u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;
+const sine=u=>-(Math.cos(Math.PI*u)-1)/2;
+const sm=u=>{u=clamp(u,0,1);return u*u*(3-2*u)};
+const r1=v=>Math.round(v*10)/10;
+const W=1600,H=900;
+const dS=y=>0.8+(y-455)/445*0.42; // depth scale
+function lerpAny(a,b,u){
+  if(typeof a==='number')return lerp(a,b,u);
+  if(Array.isArray(a))return a.map((v,i)=>typeof v==='number'?lerp(v,b[i],u):(u<.5?v:b[i]));
+  const o={};for(const k in a)o[k]=lerp(a[k],b[k],u);return o;
+}
+// keys: [t, value, transitionDuration?] – at t start moving to value
+function stepTrack(keys,t,def,res=v=>v){
+  if(!keys||!keys.length)return undefined;
+  let v=res(keys[0][1]);
+  for(let i=1;i<keys.length;i++){const k=keys[i];if(t<k[0])break;const d=k[2]??def;const u=d>0?ease(clamp((t-k[0])/d,0,1)):1;v=lerpAny(v,res(k[1]),u)}
+  return v;
+}
+// keys: [t,x,y] walking path
+function moveAt(keys,t){
+  if(!keys)return null;
+  let dist=0;
+  if(t<=keys[0][0])return{x:keys[0][1],y:keys[0][2],amp:0,dist:0,dx:0};
+  for(let i=0;i<keys.length-1;i++){
+    const A=keys[i],B=keys[i+1],len=Math.hypot(B[1]-A[1],B[2]-A[2]);
+    if(t<B[0]){const ul=(t-A[0])/(B[0]-A[0]);const e=sine(ul);
+      return{x:lerp(A[1],B[1],e),y:lerp(A[2],B[2],e),amp:len>4?Math.pow(Math.sin(Math.PI*ul),.45):0,dist:dist+len*e,dx:B[1]-A[1]}}
+    dist+=len;
+  }
+  const L=keys[keys.length-1];return{x:L[1],y:L[2],amp:0,dist,dx:0};
+}
+function seq(u,keys,loop){ // keys [t,[aN,bN,aF,bF,hN,hF]]
+  if(loop)u=u%loop;
+  let i=keys.length-1;while(i>0&&keys[i][0]>u)i--;
+  const A=keys[i],B=keys[Math.min(i+1,keys.length-1)];
+  if(A===B||u<=A[0])return A[1];
+  const e=ease(clamp((u-A[0])/(B[0]-A[0]),0,1));
+  return A[1].map((v,j)=>typeof v==='number'?lerp(v,B[1][j],e):(e<.5?v:B[1][j]));
+}
+
+/* ================= characters ================= */
+const CLAN={1:'#7cc8ff',2:'#ff5a5a',0:'#ffd23a'};
+const SPEC={
+ leart:{name:'Leart',clan:1,role:'Anführer Clan 1',trait:'Selbstbewusst, dominant',skin:'#d39f78',hair:'#17110e',brow:'#17110e',style:'slick',beard:'box',jaw:.85,fw:26,fh:32,tie:'#2f6496',shirt:'#ebe6de',build:1.1,h:1.03},
+ jon:{name:'Jon',clan:1,role:'Rechte Hand von Leart',trait:'Loyal, aufmerksam',skin:'#e6bb92',hair:'#3a2a1e',brow:'#2c1f16',style:'buzz',beard:'stubble',jaw:1,fw:27.5,fh:30.5,tie:'#2f6496',shirt:'#ebe6de',build:1.15,h:1},
+ serge:{name:'Serge',clan:1,role:'Mitglied Clan 1',trait:'Misstrauisch, nervös',skin:'#f0c8a2',hair:'#6e4425',brow:'#4a2c18',style:'messy',beard:null,jaw:.4,fw:23.5,fh:32,tie:'#2f6496',shirt:'#dfe3e8',build:.93,h:.98},
+ david:{name:'David',clan:2,role:'Anführer Clan 2',trait:'Kalt, kontrolliert',skin:'#e3be9a',hair:'#b4b2ae',brow:'#6d6a66',style:'part',beard:null,jaw:.65,fw:24,fh:34,tie:'#8a2230',shirt:'#ebe6de',glasses:1,build:1,h:1.05},
+ maxi:{name:'Maxi',clan:2,role:'Rechte Hand von David',trait:'Arrogant, selbstsicher',skin:'#f2cfad',hair:'#d9b04f',brow:'#9a7428',style:'quiff',beard:null,jaw:.75,fw:25,fh:31,tie:null,shirt:'#202024',build:1.04,h:1.01},
+ elson:{name:'Elson',clan:2,role:'Mitglied Clan 2',trait:'Unruhig, hinterlistig',skin:'#8f5d3c',hair:'#150f0c',brow:'#150f0c',style:'curly',beard:'goatee',jaw:.55,fw:24.5,fh:31,tie:'#8a2230',shirt:'#ebe6de',build:.96,h:.99},
+ juan:{name:'Juan',clan:0,role:'Vermittler zwischen den Clans',trait:'Geheimnisvoll, unehrlich',skin:'#c58c60',hair:'#120e0d',brow:'#120e0d',style:'pony',beard:'pencil',jaw:.5,fw:24,fh:33,tie:null,shirt:'#b38623',build:.95,h:1.01},
+};
+const IDS=Object.keys(SPEC);
+
+const EXD={bl:0,br:0,ang:0,eye:1,sm:0,op:0,asym:0,teeth:0,sweat:0};
+const EX0={
+ neutral:{},
+ confident:{bl:-.1,br:-.1,ang:.2,eye:.88,sm:.35,asym:.3},
+ interested:{bl:.5,br:.5,ang:-.1,eye:1.15,sm:.3},
+ skeptic:{bl:-.5,br:1,ang:.35,eye:.7,sm:-.3,asym:-.4},
+ watchful:{bl:-.2,br:-.2,ang:.4,eye:.9,sm:-.1},
+ serious:{bl:-.2,br:-.2,ang:.45,eye:.9,sm:-.25},
+ cold:{bl:-.1,br:-.1,ang:.25,eye:.7,sm:-.15},
+ shock:{bl:1,br:1,ang:-.3,eye:1.6,sm:-.3,op:.9},
+ angry:{bl:-.6,br:-.6,ang:1,eye:.85,sm:-.55,op:.45,teeth:1},
+ accuse:{bl:-.45,br:-.45,ang:.95,eye:1.05,sm:-.5,op:.55},
+ smug:{bl:.05,br:.55,ang:.15,eye:.66,sm:.6,asym:.8},
+ fakeSmile:{bl:.4,br:.4,ang:-.25,eye:.95,sm:1,op:.2,teeth:1},
+ sly:{bl:-.3,br:.15,ang:.5,eye:.55,sm:.65,asym:.9},
+ nervous:{bl:.65,br:.65,ang:-.65,eye:1.2,sm:-.3,sweat:.8},
+ desperate:{bl:1,br:1,ang:-.95,eye:1.3,sm:-.55,op:.5,sweat:1},
+ sad:{bl:.35,br:.35,ang:-.75,eye:.55,sm:-.6},
+ realize:{bl:.75,br:.75,ang:0,eye:1.3,sm:-.1,op:.3},
+ concerned:{bl:.6,br:.6,ang:-.6,eye:1,sm:-.35},
+};
+const EX={};for(const k in EX0)EX[k]={...EXD,...EX0[k]};
+
+function mkHair(g,sp){
+  const c=sp.hair,st='#0b0807',o={fill:c,stroke:st,'stroke-width':1.6,'stroke-linejoin':'round'};
+  const hi='rgba(255,255,255,.22)';
+  switch(sp.style){
+  case 'slick':
+    E('path',{...o,d:'M-26 -48C-31 -74-16-88 2-88C21-88 31-76 27-49L24-56C22-66 13-71 2-71C-10-71-20-65-23-55Z'},g);
+    E('path',{d:'M-14-80C-4-85 10-84 20-76M-18-72C-8-78 8-78 22-68',stroke:hi,'stroke-width':1.6,fill:'none'},g);break;
+  case 'buzz':
+    E('path',{...o,d:'M-28-50C-29-74-15-81 0-81C15-81 29-74 28-50C24-61 13-67 0-67C-13-67-24-61-28-50Z',opacity:.92},g);
+    E('path',{d:'M-20-70C-8-76 8-76 20-70',stroke:hi,'stroke-width':1.2,fill:'none','stroke-dasharray':'1 3'},g);break;
+  case 'messy':
+    E('path',{...o,d:'M-25-48C-31-70-24-86-8-87L-4-95L3-87L11-93L13-85C26-82 31-67 26-48C25-58 20-64 14-63C10-56 1-55-5-62C-9-57-17-55-22-54Z'},g);
+    E('path',{d:'M-10-80C-4-70 4-66 10-64M2-84C6-76 12-72 18-70',stroke:hi,'stroke-width':1.3,fill:'none'},g);break;
+  case 'part':
+    E('path',{...o,d:'M-25-48C-29-74-15-85 3-85C21-84 29-73 26-50C24-61 20-68 13-70C3-72-7-70-13-64C-19-59-22-54-25-48Z'},g);
+    E('path',{d:'M-8-84C-9-78-10-73-12-66',stroke:'#7a7773','stroke-width':1.4,fill:'none'},g);
+    E('path',{d:'M-2-80C8-82 18-78 22-70',stroke:'rgba(255,255,255,.35)','stroke-width':1.6,fill:'none'},g);break;
+  case 'quiff':
+    E('path',{d:'M-27-50C-28-70-18-80-4-80L22-80C28-74 28-62 27-50C22-60 12-66 0-66C-12-66-22-60-27-50Z',fill:'#6b5328',stroke:st,'stroke-width':1.4,opacity:.95},g);
+    E('path',{...o,d:'M-20-66C-20-84-4-100 14-100C26-100 32-92 30-86C26-88 22-86 22-80C22-74 20-70 16-68C8-66-6-64-20-66Z'},g);
+    E('path',{d:'M-10-80C-2-92 12-96 24-92M-6-72C2-82 14-86 22-84',stroke:'rgba(255,255,255,.45)','stroke-width':1.5,fill:'none'},g);break;
+  case 'curly':{
+    E('path',{...o,d:'M-27-48C-30-72-16-84 0-84C16-84 30-72 27-48C22-60 12-65 0-65C-12-65-22-60-27-48Z'},g);
+    const pts=[[-24,-60],[-22,-72],[-14,-81],[-4,-86],[7,-86],[16,-81],[23,-72],[25,-60],[-12,-70],[0,-74],[12,-70]];
+    for(const[x,y]of pts)E('circle',{cx:x,cy:y,r:7.2,fill:c,stroke:st,'stroke-width':1.3},g);
+    for(const[x,y]of pts.slice(0,8))E('path',{d:`M${x-3} ${y-1}q3 -3 6 0`,stroke:hi,'stroke-width':1,fill:'none'},g);
+    break;}
+  case 'pony':
+    E('path',{...o,d:'M-26-46C-31-74-16-88 2-88C21-88 31-76 27-48L24-56C22-66 12-70 2-70C-10-70-20-64-23-54Z'},g);
+    E('path',{d:'M-12-82C0-86 12-84 20-77M-17-73C-6-79 8-79 21-70',stroke:hi,'stroke-width':1.5,fill:'none'},g);break;
+  }
+}
+function mkBeard(g,sp){
+  const c=sp.hair;
+  if(sp.beard==='box'){
+    E('path',{d:'M-24-44C-24-26-13-13 0-13C13-13 24-26 24-44C21-36 14-33 8-35C4-36-4-36-8-35C-14-33-21-36-24-44Z',fill:c,opacity:.92},g);
+    E('path',{d:'M-9-36C-5-39 5-39 9-36C6-34 3-35 0-34C-3-35-6-34-9-36Z',fill:c},g);
+  }else if(sp.beard==='stubble'){
+    E('path',{d:'M-26-46C-26-24-13-12 0-12C13-12 26-24 26-46C22-36 14-33 0-33C-14-33-22-36-26-46Z',fill:'#3a2a1e',opacity:.28},g);
+  }else if(sp.beard==='goatee'){
+    E('path',{d:'M-6-24C-5-18-2-15 0-15C2-15 5-18 6-24C3-22-3-22-6-24Z',fill:c},g);
+    E('path',{d:'M-9-36C-5-38 5-38 9-36',stroke:c,'stroke-width':1.8,fill:'none'},g);
+  }else if(sp.beard==='pencil'){
+    E('path',{d:'M-10-35.5C-5-38.5 5-38.5 10-35.5',stroke:c,'stroke-width':2,fill:'none','stroke-linecap':'round'},g);
+    E('path',{d:'M-3-22L0-15L3-22Z',fill:c},g);
+  }
+}
+
+class Char{
+  constructor(id,layer){
+    const sp=this.sp=SPEC[id];this.id=id;
+    const skinSt='#3a2115',cloth='#17171c',cSt='#4c4c58',trou='#121216';
+    const R=this.root=E('g',{class:'ch'},layer);
+    this.shadow=E('ellipse',{cx:0,cy:0,rx:46,ry:8,fill:'#000',opacity:.5},R);
+    const leg=(near)=>{
+      const g=E('g',{},R);
+      E('path',{d:'M-11.5-4Q0-9 11.5-4L10 79L-10 79Z',fill:trou,stroke:'#33333d','stroke-width':1.4},g);
+      const k=E('g',{},g);
+      E('path',{d:'M-10-2L10-2L8.6 71L-8.6 71Z',fill:trou,stroke:'#33333d','stroke-width':1.4},k);
+      E('ellipse',{cx:0,cy:0,rx:9.4,ry:7,fill:trou},k);
+      E('path',{d:'M-8 70L9 69Q23 71 22 79L-9 79Q-11 74-8 70Z',fill:'#08080a',stroke:'#55555f','stroke-width':1.2},k);
+      E('path',{d:'M2 72Q12 72 18 75',stroke:'rgba(255,255,255,.35)','stroke-width':1.2,fill:'none'},k);
+      return{g,k};
+    };
+    this.legF=leg(0);this.legN=leg(1);
+    const T=this.torso=E('g',{},R);
+    const arm=(near)=>{
+      const g=E('g',{},T);
+      E('path',{d:'M-10.5-7Q0-13 10.5-7L9 61L-9 61Z',fill:cloth,stroke:cSt,'stroke-width':1.4},g);
+      const el=E('g',{},g);
+      E('path',{d:'M-9-3L9-3L7.4 52L-7.4 52Z',fill:cloth,stroke:cSt,'stroke-width':1.4},el);
+      E('ellipse',{cx:0,cy:0,rx:8.4,ry:6,fill:cloth},el);
+      E('rect',{x:-6.8,y:47,width:13.6,height:6,rx:2,fill:sp.shirt==='#202024'?'#2a2a30':sp.shirt},el);
+      const hand=E('g',{transform:'translate(0 56)'},el);
+      const hs={fill:sp.skin,stroke:skinSt,'stroke-width':1.3};
+      const open=E('g',{},hand);
+      E('path',{...hs,d:'M-6 0Q-7.5 9-5 15Q0 19 5 15Q7.5 9 6 0Z'},open);
+      E('path',{...hs,d:'M5 3Q11 6 9 11Q7 12 5 9Z'},open);
+      E('path',{d:'M-3 12L-3 17M0 13L0 18M3 12L3 17',stroke:skinSt,'stroke-width':.9},open);
+      const fist=E('g',{},hand);
+      E('path',{...hs,d:'M-7 1Q-8 12 0 13Q8 12 7 1Z'},fist);
+      E('path',{d:'M-5 8Q0 10 5 8',stroke:skinSt,'stroke-width':.9,fill:'none'},fist);
+      const pt=E('g',{},hand);
+      E('path',{...hs,d:'M-7 1Q-8 12 0 13Q8 12 7 1Z'},pt);
+      E('rect',{...hs,x:-2,y:10,width:4.4,height:15,rx:2.2},pt);
+      return{g,el,open,fist,pt,cur:''};
+    };
+    this.armF=arm(0);
+    this.jacket=E('path',{fill:cloth,stroke:cSt,'stroke-width':1.6,'stroke-linejoin':'round'},T);
+    this.shirt=E('path',{fill:sp.shirt,stroke:'#0a0a0c','stroke-width':1},T);
+    this.tie=sp.tie?E('path',{fill:sp.tie,stroke:'#0a0a0c','stroke-width':1},T):null;
+    this.lapL=E('path',{fill:'#101014',stroke:cSt,'stroke-width':1.2},T);
+    this.lapR=E('path',{fill:'#101014',stroke:cSt,'stroke-width':1.2},T);
+    this.pocket=E('path',{fill:sp.clan===1?'#7cc8ff':sp.clan===2?'#c23440':'#e0b23a',opacity:.9},T);
+    this.btn=E('g',{},T);E('circle',{cx:0,cy:-66,r:1.8,fill:'#33333c'},this.btn);E('circle',{cx:0,cy:-48,r:1.8,fill:'#33333c'},this.btn);
+    this.rim=E('path',{fill:'none',stroke:'rgba(255,240,220,.18)','stroke-width':2.2},T);
+    // crossed arms band
+    this.cross=E('g',{opacity:0},T);
+    E('path',{d:'M-30-80Q0-90 30-80L32-62Q0-54-32-62Z',fill:cloth,stroke:cSt,'stroke-width':1.5},this.cross);
+    E('path',{d:'M-30-78Q-2-86 26-74',stroke:cSt,'stroke-width':1,fill:'none'},this.cross);
+    E('ellipse',{cx:27,cy:-70,rx:6,ry:7,fill:sp.skin,stroke:skinSt,'stroke-width':1.2},this.cross);
+    E('ellipse',{cx:-27,cy:-71,rx:6,ry:7,fill:sp.skin,stroke:skinSt,'stroke-width':1.2},this.cross);
+    // head
+    const HG=this.headG=E('g',{},T);
+    E('path',{d:'M-8.5 4L-8.5-18L8.5-18L8.5 4Z',fill:sp.skin,stroke:skinSt,'stroke-width':1.3},HG);
+    E('path',{d:'M-8.5-6Q0 0 8.5-6L8.5 2L-8.5 2Z',fill:'#000',opacity:.25},HG);
+    this.collar=E('path',{fill:sp.shirt,stroke:'#0a0a0c','stroke-width':1},HG);
+    this.backHair=E('g',{},HG);
+    if(sp.style==='pony')E('path',{d:'M-20-62C-30-56-34-40-30-26C-27-20-22-24-23-30C-25-40-20-50-14-56Z',fill:sp.hair,stroke:'#0b0807','stroke-width':1.4},this.backHair);
+    this.earL=E('ellipse',{rx:4.5,ry:7.5,fill:sp.skin,stroke:skinSt,'stroke-width':1.2},HG);
+    this.earR=E('ellipse',{rx:4.5,ry:7.5,fill:sp.skin,stroke:skinSt,'stroke-width':1.2},HG);
+    this.face=E('path',{fill:sp.skin,stroke:skinSt,'stroke-width':1.6},HG);
+    const cid='fc_'+id;
+    const cp=E('clipPath',{id:cid},defs);this.faceClip=E('path',{},cp);
+    this.shade=E('ellipse',{fill:'#2a0f05',opacity:.28,'clip-path':`url(#${cid})`},HG);
+    this.feat=E('g',{},HG);
+    const F=this.feat;
+    this.beard=E('g',{},F);mkBeard(this.beard,sp);
+    this.eyes=[1,-1].map(side=>{
+      const g=E('g',{},F);
+      const w=E('ellipse',{rx:5.4,fill:'#f7f3ec',stroke:'#2a1a12','stroke-width':.8},g);
+      const p=E('circle',{r:2.5,fill:'#1a120e'},g);
+      const hl=E('circle',{r:.8,fill:'#fff'},g);
+      const lid=E('path',{fill:'none',stroke:'#1d120c','stroke-width':2.1,'stroke-linecap':'round'},g);
+      const br=E('path',{fill:'none',stroke:sp.brow,'stroke-width':4,'stroke-linecap':'round'},F);
+      return{side,g,w,p,hl,lid,br};
+    });
+    this.nose=E('path',{fill:'none',stroke:'#7a4a30','stroke-width':1.7,'stroke-linecap':'round','stroke-linejoin':'round'},F);
+    this.mouth=E('path',{stroke:'#4a1d16','stroke-width':1.9,'stroke-linejoin':'round','stroke-linecap':'round'},F);
+    this.teethLine=E('path',{stroke:'#9a8f86','stroke-width':.8,fill:'none'},F);
+    this.cheek=E('path',{fill:'none',stroke:'#8a5236','stroke-width':1.1,opacity:0},F);
+    this.sweat=E('path',{d:'M0-4Q3 1 0 3Q-3 1 0-4Z',fill:'#bfe6ff',stroke:'#4a90c0','stroke-width':.6,opacity:0},HG);
+    if(sp.glasses){this.glasses=E('g',{fill:'none',stroke:'#1a1a1e','stroke-width':1.6},F);
+      this.gl=[E('rect',{width:13,height:10,rx:3},this.glasses),E('rect',{width:13,height:10,rx:3},this.glasses),E('path',{},this.glasses)];}
+    this.hair=E('g',{},HG);mkHair(this.hair,sp);
+  }
+  setHand(a,h){if(a.cur===h)return;a.cur=h;a.open.style.display=h==='open'?'':'none';a.fist.style.display=h==='fist'?'':'none';a.pt.style.display=h==='point'?'':'none'}
+  draw(S){
+    const sp=this.sp,R=this.root;
+    if(!S||S.op<=0.01){R.style.display='none';return}
+    R.style.display='';
+    const s=S.s*sp.h,f=S.turn<0?-1:1,ta=Math.min(1,Math.abs(S.turn)),b=sp.build;
+    R.setAttribute('transform',`translate(${r1(S.x)} ${r1(S.y)}) scale(${(f*s).toFixed(3)} ${s.toFixed(3)})`);
+    R.style.opacity=S.op<1?S.op.toFixed(3):'';
+    this.shadow.style.display=S.sit>.5?'none':'';
+    const ph=S.ph*Math.PI*2,amp=S.amp;
+    const swing=Math.sin(ph)*24*amp;
+    const hipY=lerp(150,104,S.sit)-amp*Math.abs(Math.cos(ph))*3+S.breath*0;
+    const hx=12*(1-.45*ta)*b;
+    const kneeN=amp*Math.max(0,Math.sin(ph-1.1))*34+S.sit*92, kneeF=amp*Math.max(0,Math.sin(ph+Math.PI-1.1))*34+S.sit*92;
+    this.legN.g.setAttribute('transform',`translate(${r1(hx)} ${r1(-hipY)}) rotate(${r1(-(swing+S.sit*90))})`);
+    this.legN.k.setAttribute('transform',`translate(0 76) rotate(${r1(kneeN)})`);
+    this.legF.g.setAttribute('transform',`translate(${r1(-hx)} ${r1(-hipY)}) rotate(${r1(-(-swing+S.sit*90))})`);
+    this.legF.k.setAttribute('transform',`translate(0 76) rotate(${r1(kneeF)})`);
+    const lean=S.lean+amp*3;
+    this.torso.setAttribute('transform',`translate(0 ${r1(-hipY)}) rotate(${r1(lean)}) scale(1 ${(1+S.breath*.008-S.slump*.05).toFixed(3)})`);
+    // jacket
+    const c=1-.22*ta,o=ta*8,sw=22*(1-.42*ta)*b,sy=-116+S.slump*7;
+    const X=v=>r1(v*c*b);
+    this.jacket.setAttribute('d',`M${X(-31)} 24L${X(31)} 24C${X(32)} -8 ${X(27)} -40 ${X(28)} -60C${X(30)} -90 ${X(35)} ${sy+8} ${r1(sw+11)} ${sy-2}Q${r1(sw+4)} ${sy-12} 10 -127L-10 -127Q${r1(-sw-4)} ${sy-12} ${r1(-sw-11)} ${sy-2}C${X(-35)} ${sy+8} ${X(-30)} -90 ${X(-28)} -60C${X(-27)} -40 ${X(-32)} -8 ${X(-31)} 24Z`);
+    this.rim.setAttribute('d',`M${X(-31)} 22C${X(-32)} -8 ${X(-27)} -40 ${X(-28)} -60C${X(-30)} -90 ${X(-35)} ${sy+8} ${r1(-sw-11)} ${sy-2}`);
+    this.shirt.setAttribute('d',`M${r1(o-12)} -126L${r1(o+12)} -126L${r1(o+1)} -74Z`);
+    if(this.tie)this.tie.setAttribute('d',`M${r1(o-3.5)} -122L${r1(o+3.5)} -122L${r1(o+2.5)} -116L${r1(o+5)} -82L${r1(o+1)} -74L${r1(o-3)} -82L${r1(o-.5)} -116Z`);
+    this.lapL.setAttribute('d',`M${r1(o-12)} -127L${r1(o+1)} -74L${r1(o-7)} -84L${r1(o-20)} -108L${r1(o-14)} -112Z`);
+    this.lapR.setAttribute('d',`M${r1(o+12)} -127L${r1(o+1)} -74L${r1(o+9)} -84L${r1(o+21)} -108L${r1(o+15)} -112Z`);
+    this.pocket.setAttribute('d',`M${r1(o+14)} -100L${r1(o+22)} -102L${r1(o+21)} -96L${r1(o+15)} -96Z`);
+    this.btn.setAttribute('transform',`translate(${r1(o+1)} 0)`);
+    // arms
+    const A=S.arms;
+    const setArm=(arm,x,v)=>{arm.g.setAttribute('transform',`translate(${r1(x)} ${r1(sy)}) rotate(${r1(-v[0])})`);arm.el.setAttribute('transform',`translate(0 59) rotate(${r1(-v[1])})`);this.setHand(arm,v[2]||'open')};
+    setArm(this.armF,-sw,A.F);setArm(this.armNear,sw,A.N);
+    this.cross.setAttribute('opacity',clamp((S.cross-.45)*3,0,1).toFixed(2));
+    this.cross.setAttribute('transform',`translate(${r1(o*.6)} ${r1(S.slump*6)}) scale(${(c*b).toFixed(3)} 1)`);
+    // head
+    this.headG.setAttribute('transform',`translate(0 ${r1(-124+S.slump*9)}) rotate(${r1(S.tilt)})`);
+    const fw=sp.fw*(1-.06*ta),fh=sp.fh,cy=-46,t=cy-fh,bt=cy+fh,j=sp.jaw,jx=fw*(.62+.3*j),jy=cy+fh*.62,ch=ta*4;
+    const fd=`M0 ${t}C${r1(fw*.62)} ${t} ${r1(fw)} ${r1(cy-fh*.55)} ${r1(fw)} ${cy-4}C${r1(fw)} ${r1(cy+fh*.3)} ${r1(jx+(fw-jx)*.5+ch)} ${r1(jy-6)} ${r1(jx+ch)} ${r1(jy)}C${r1(jx*.8+ch)} ${bt-2} ${r1(fw*.3+ch)} ${bt} ${r1(ch)} ${bt}C${r1(-fw*.3+ch)} ${bt} ${r1(-jx*.8+ch)} ${bt-2} ${r1(-jx+ch*.6)} ${r1(jy)}C${r1(-jx-(fw-jx)*.5)} ${r1(jy-6)} ${r1(-fw)} ${r1(cy+fh*.3)} ${r1(-fw)} ${cy-4}C${r1(-fw)} ${r1(cy-fh*.55)} ${r1(-fw*.62)} ${t} 0 ${t}Z`;
+    this.face.setAttribute('d',fd);this.faceClip.setAttribute('d',fd);
+    this.collar.setAttribute('d',`M-12 2L-9-10L${r1(o*.5)} -2L9-10L12 2Z`);
+    this.shade.setAttribute('cx',r1(-fw*1.05+ta*6));this.shade.setAttribute('cy',cy);this.shade.setAttribute('rx',r1(fw*.62));this.shade.setAttribute('ry',fh*1.1);
+    this.earL.setAttribute('cx',r1(-fw+1+ta*7));this.earL.setAttribute('cy',-47);
+    this.earR.setAttribute('cx',r1(fw-1+ta*3));this.earR.setAttribute('cy',-47);this.earR.style.opacity=ta>.45?0:1;
+    this.backHair.style.opacity=clamp(ta*2,0,1);
+    this.hair.setAttribute('transform',`translate(${r1(-ta*3)} 0) scale(${(sp.fw/25).toFixed(3)} 1)`);
+    const fx=ta*9,fy=S.fy;
+    this.feat.setAttribute('transform',`translate(${r1(fx)} ${r1(fy)})`);
+    const ex=S.ex,blink=S.blink;
+    for(const e of this.eyes){
+      const near=e.side>0, sc=near?1:1-.28*ta;
+      const exx=e.side*9.5*(1-.25*ta)+(near?0:ta*1.5), ey=-50;
+      let ry=3.9*ex.eye*(blink?0.12:1);
+      e.g.setAttribute('transform',`translate(${r1(exx)} ${ey}) scale(${sc.toFixed(2)} 1)`);
+      e.w.setAttribute('ry',Math.max(.3,ry).toFixed(2));
+      const pr=Math.min(2.7,ry+.2)*(ex.eye>1.4?.8:1);
+      e.p.setAttribute('r',Math.max(0,pr).toFixed(2));e.p.setAttribute('cx',r1(S.px*2.3));e.p.setAttribute('cy',r1(S.py*1.4));
+      e.p.style.opacity=ry<1?0:1;e.hl.style.opacity=ry<1.4?0:1;
+      e.hl.setAttribute('cx',r1(S.px*2.3+1));e.hl.setAttribute('cy',r1(S.py*1.4-1));
+      e.lid.setAttribute('d',`M-5.4 ${r1(-ry*.2)}Q0 ${r1(-ry*1.55)} 5.4 ${r1(-ry*.2)}`);
+      const rs=near?ex.br:ex.bl, by=-57.5-rs*4.2-(ex.eye>1.3?1.5:0);
+      const ix=exx-e.side*4.5, ox=exx+e.side*6.2*sc;
+      const iy=by+ex.ang*3.3, oy=by-ex.ang*1.4;
+      e.br.setAttribute('d',`M${r1(ix)} ${r1(iy)}Q${r1((ix+ox)/2)} ${r1(Math.min(iy,oy)-2)} ${r1(ox)} ${r1(oy)}`);
+    }
+    if(this.glasses){const a=9.5*(1-.25*ta);this.gl[0].setAttribute('x',r1(a-6.5));this.gl[0].setAttribute('y',-55);this.gl[1].setAttribute('x',r1(-a-6.5+ta*1.5));this.gl[1].setAttribute('y',-55);this.gl[1].setAttribute('width',r1(13*(1-.28*ta)));this.gl[2].setAttribute('d',`M${r1(-a+6.5)} -51Q0 -53 ${r1(a-6.5)} -51`);}
+    this.nose.setAttribute('d',`M${r1(ta*2)} -54Q${r1(3+ta*5)} -45 ${r1(3+ta*4)} -41Q${r1(ta)} -38.5 ${r1(-3+ta*2)} -40.5`);
+    const mw=8.8*(1-.2*ta),my=-30,smv=ex.sm;
+    const yl=my-smv*3.4, yr=my-smv*3.4-ex.asym*3.2;
+    const up=my+smv*1.1-ex.op*1.2, low=my+smv*4.6+ex.op*11+.6;
+    this.mouth.setAttribute('d',`M${r1(-mw)} ${r1(yl)}Q0 ${r1(up)} ${r1(mw)} ${r1(yr)}Q0 ${r1(low)} ${r1(-mw)} ${r1(yl)}Z`);
+    const op=ex.op;
+    this.mouth.setAttribute('fill',op>.08?(ex.teeth>.5?'#f1ece4':'#3d1414'):'none');
+    this.mouth.setAttribute('fill-opacity',clamp(op*4,0,1).toFixed(2));
+    this.teethLine.setAttribute('d',ex.teeth>.5&&op>.1?`M${r1(-mw+2)} ${r1((up+low)/2+.5)}L${r1(mw-2)} ${r1((up+low)/2+.5)}`:'');
+    this.cheek.setAttribute('d',`M${r1(mw+2)} ${r1(yr-4)}q3 3 1 7`);this.cheek.setAttribute('opacity',clamp(smv-.3,0,1).toFixed(2));
+    this.sweat.setAttribute('opacity',(ex.sweat*.95).toFixed(2));
+    this.sweat.setAttribute('transform',`translate(${r1(fw-3+fx*.5)} ${r1(-62+((S.time*12)%9))})`);
+  }
+}
+
+/* ================= scene graph ================= */
+const film=document.getElementById('film');
+const defs=E('defs',{},film);
+defs.innerHTML=`
+<linearGradient id="gWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2420"/><stop offset=".55" stop-color="#3d3029"/><stop offset="1" stop-color="#2a201b"/></linearGradient>
+<linearGradient id="gFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1d16"/><stop offset="1" stop-color="#140e0b"/></linearGradient>
+<radialGradient id="gPool" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd9a0" stop-opacity=".26"/><stop offset=".6" stop-color="#ffb860" stop-opacity=".12"/><stop offset="1" stop-color="#ffb860" stop-opacity="0"/></radialGradient>
+<linearGradient id="gCone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff2d0" stop-opacity=".2"/><stop offset="1" stop-color="#fff2d0" stop-opacity="0"/></linearGradient>
+<linearGradient id="gTable" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a2a1b"/><stop offset=".5" stop-color="#6a3c26"/><stop offset="1" stop-color="#3a2015"/></linearGradient>
+<radialGradient id="gTableHi" cx=".5" cy=".45" r=".5"><stop offset="0" stop-color="#ffcf9a" stop-opacity=".45"/><stop offset="1" stop-color="#ffcf9a" stop-opacity="0"/></radialGradient>
+<linearGradient id="gWin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" id="win0" stop-color="#29445e"/><stop offset="1" id="win1" stop-color="#0f1a26"/></linearGradient>
+<radialGradient id="gVig" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".85"/></radialGradient>
+<linearGradient id="gCurtain" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3a0d10"/><stop offset=".5" stop-color="#5e1a1e"/><stop offset="1" stop-color="#2c0a0c"/></linearGradient>
+<linearGradient id="gDoor" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3b2217"/><stop offset="1" stop-color="#26150e"/></linearGradient>
+<linearGradient id="gLeather" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2a1210"/><stop offset=".5" stop-color="#4a2018"/><stop offset="1" stop-color="#22100d"/></linearGradient>
+<linearGradient id="gLining" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a4a52"/><stop offset="1" stop-color="#26262c"/></linearGradient>
+<pattern id="pPlank" width="160" height="40" patternUnits="userSpaceOnUse"><path d="M0 39.5H160M70 0V40" stroke="#000" stroke-opacity=".35"/></pattern>`;
+const world=E('g',{id:'world'},film);
+const bg=E('g',{},world);
+const depthL=E('g',{},world);
+const fx=E('g',{style:'mix-blend-mode:screen'},world);
+
+// ---- room background
+E('rect',{x:-200,y:-100,width:2000,height:560,fill:'url(#gWall)'},bg);
+for(let x=-180;x<1800;x+=120)E('rect',{x:x+8,y:330,width:104,height:110,rx:3,fill:'none',stroke:'#1c1512','stroke-width':3,opacity:.8},bg);
+E('rect',{x:-200,y:318,width:2000,height:10,fill:'#1d1611'},bg);
+E('rect',{x:-200,y:440,width:2000,height:16,fill:'#1a130f'},bg);
+E('rect',{x:-200,y:455,width:2000,height:460,fill:'url(#gFloor)'},bg);
+E('rect',{x:-200,y:455,width:2000,height:460,fill:'url(#pPlank)'},bg);
+for(let i=-14;i<=14;i++)E('path',{d:`M${800+i*60} 455L${800+i*150} 900`,stroke:'#000','stroke-opacity':.25,'stroke-width':2},bg);
+// windows
+const winG=E('g',{},bg);
+for(const wx of[560,850]){
+  E('rect',{x:wx-6,y:104,width:202,height:262,fill:'#140d0a'},winG);
+  E('rect',{x:wx,y:110,width:190,height:250,fill:'url(#gWin)'},winG);
+  for(let y=118;y<360;y+=9)E('rect',{x:wx,y,width:190,height:3.2,fill:'#000',opacity:.38},winG);
+  E('path',{d:`M${wx+95} 110V360M${wx} 235H${wx+190}`,stroke:'#140d0a','stroke-width':6},winG);
+}
+E('path',{d:'M510 92C530 200 520 300 545 380L470 380C490 300 480 200 500 92Z',fill:'url(#gCurtain)'},bg);
+E('path',{d:'M1090 92C1070 200 1080 300 1055 380L1130 380C1110 300 1120 200 1100 92Z',fill:'url(#gCurtain)'},bg);
+E('rect',{x:470,y:86,width:660,height:8,rx:4,fill:'#2a1a10'},bg);
+// paintings & sconces
+E('rect',{x:320,y:160,width:130,height:110,fill:'#1a120d',stroke:'#6b5530','stroke-width':5},bg);
+E('path',{d:'M330 250Q360 200 390 230T440 210V260H330Z',fill:'#3b2a1c'},bg);
+E('rect',{x:1150,y:160,width:130,height:110,fill:'#1a120d',stroke:'#6b5530','stroke-width':5},bg);
+E('circle',{cx:1215,cy:215,r:30,fill:'#2e2218'},bg);
+for(const sx of[290,1310]){E('path',{d:`M${sx-8} 300h16l-4 -26h-8z`,fill:'#6b5530'},bg);E('ellipse',{cx:sx,cy:270,rx:10,ry:14,fill:'#ffcf8a',opacity:.8},bg);E('circle',{cx:sx,cy:280,r:60,fill:'url(#gPool)'},bg)}
+// doors (frame + dark opening); panels go into depth layer
+const doors={};
+for(const[k,x0,hinge]of[['L',92,92],['R',1368,1508]]){
+  E('rect',{x:x0-10,y:140,width:160,height:318,fill:'#1c110b'},bg);
+  E('rect',{x:x0,y:150,width:140,height:306,fill:'#050403'},bg);
+  const glow=E('rect',{x:x0,y:150,width:140,height:306,fill:'#3a2c1c',opacity:0},bg);
+  const pan=E('g',{},depthL);
+  const p=E('path',{fill:'url(#gDoor)',stroke:'#120a06','stroke-width':3},pan);
+  const ins=E('path',{fill:'none',stroke:'#1a0e08','stroke-width':3,opacity:.9},pan);
+  const knob=E('circle',{r:5,fill:'#c9a14a'},pan);
+  doors[k]={x0,hinge,dir:k==='L'?1:-1,p,ins,knob,glow,g:pan,depth:458};
+}
+// lamp
+E('path',{d:'M800 -100V205',stroke:'#0c0a09','stroke-width':3},bg);
+const lampCone=E('path',{d:'M772 248L828 248L1230 720L370 720Z',fill:'url(#gCone)'},fx);
+const pool=E('ellipse',{cx:800,cy:600,rx:560,ry:190,fill:'url(#gPool)'},fx);
+// lamp shade drawn after characters (in fx group but normal blend)
+const lampTop=E('g',{},world);
+E('path',{d:'M778 205L822 205L842 250L758 250Z',fill:'#1f3a2a',stroke:'#0a1410','stroke-width':2},lampTop);
+E('ellipse',{cx:800,cy:250,rx:42,ry:5,fill:'#fff2cc'},lampTop);
+E('ellipse',{cx:800,cy:252,rx:70,ry:16,fill:'#fff0c0',opacity:.25},lampTop);
+
+// ---- table (depth layer)
+const tableG=E('g',{},depthL);
+E('path',{d:'M430 580L426 700L446 700L452 580ZM1170 580L1174 700L1154 700L1148 580Z',fill:'#24130c',stroke:'#0f0805','stroke-width':2},tableG);
+E('path',{d:'M486 500L484 612L498 612L500 500ZM1114 500L1116 612L1102 612L1100 500Z',fill:'#1d0f09'},tableG);
+E('path',{d:'M470 485L1130 485L1200 560L400 560Z',fill:'url(#gTable)',stroke:'#1a0d07','stroke-width':2},tableG);
+E('path',{d:'M470 485L1130 485L1200 560L400 560Z',fill:'url(#gTableHi)'},tableG);
+E('path',{d:'M400 560L1200 560L1200 582L400 582Z',fill:'#2c170e',stroke:'#140a05','stroke-width':2},tableG);
+E('path',{d:'M410 566H1190',stroke:'#7a4a2c','stroke-width':1.5,opacity:.6},tableG);
+// case
+const caseG=E('g',{},tableG);
+const caseBase=E('g',{},caseG);
+E('path',{d:'M733 520L867 520L867 548L733 548Z',fill:'#121215',stroke:'#3d3d46','stroke-width':1.8},caseBase);
+E('path',{d:'M745 534H855',stroke:'#2a2a32','stroke-width':1.2},caseBase);
+const caseInside=E('path',{d:'M733 520L867 520L857 505L743 505Z',fill:'url(#gLining)',stroke:'#3d3d46','stroke-width':1.5},caseG);
+const caseIn2=E('path',{d:'M748 517L852 517L845 508L755 508Z',fill:'none',stroke:'#5e5e68','stroke-width':1,'stroke-dasharray':'3 2'},caseG);
+const caseLid=E('path',{fill:'#141418',stroke:'#3d3d46','stroke-width':1.8},caseG);
+const caseLidIn=E('path',{fill:'url(#gLining)',stroke:'#3d3d46','stroke-width':1.5},caseG);
+const latches=E('g',{},caseG);
+E('rect',{x:756,y:516,width:12,height:8,rx:1.5,fill:'#c9c9d2'},latches);E('rect',{x:832,y:516,width:12,height:8,rx:1.5,fill:'#c9c9d2'},latches);
+const handle=E('path',{d:'M786 520Q786 512 800 512Q814 512 814 520',fill:'none',stroke:'#26262c','stroke-width':4},caseG);
+
+// chairs
+const chairs=[650,800,950,610,990].map(x=>{const g=E('g',{},depthL);
+  E('path',{d:'M-58 0L-52-178Q0-200 52-178L58 0Z',fill:'url(#gLeather)',stroke:'#0f0605','stroke-width':3},g);
+  for(let i=-36;i<=36;i+=18)for(let j=-160;j<-10;j+=26)E('circle',{cx:i,cy:j,r:2.2,fill:'#140806'},g);
+  E('path',{d:'M-52-178Q0-200 52-178',stroke:'#7a3a28','stroke-width':2.5,fill:'none'},g);
+  return{x,g,depth:560}});
+
+// characters
+const C={};for(const id of IDS)C[id]=new Char(id,depthL);
+// create near arms (drawn last in torso)
+for(const id of IDS){const c=C[id],sp=c.sp,T=c.torso,cloth='#17171c',cSt='#4c4c58',skinSt='#3a2115';
+  const g=E('g',{},T);
+  E('path',{d:'M-10.5-7Q0-13 10.5-7L9 61L-9 61Z',fill:cloth,stroke:cSt,'stroke-width':1.4},g);
+  const el=E('g',{},g);
+  E('path',{d:'M-9-3L9-3L7.4 52L-7.4 52Z',fill:cloth,stroke:cSt,'stroke-width':1.4},el);
+  E('ellipse',{cx:0,cy:0,rx:8.4,ry:6,fill:cloth},el);
+  E('rect',{x:-6.8,y:47,width:13.6,height:6,rx:2,fill:sp.shirt==='#202024'?'#2a2a30':sp.shirt},el);
+  const hand=E('g',{transform:'translate(0 56)'},el);
+  const hs={fill:sp.skin,stroke:skinSt,'stroke-width':1.3};
+  const open=E('g',{},hand);
+  E('path',{...hs,d:'M-6 0Q-7.5 9-5 15Q0 19 5 15Q7.5 9 6 0Z'},open);
+  E('path',{...hs,d:'M5 3Q11 6 9 11Q7 12 5 9Z'},open);
+  E('path',{d:'M-3 12L-3 17M0 13L0 18M3 12L3 17',stroke:skinSt,'stroke-width':.9},open);
+  const fist=E('g',{},hand);
+  E('path',{...hs,d:'M-7 1Q-8 12 0 13Q8 12 7 1Z'},fist);
+  E('path',{d:'M-5 8Q0 10 5 8',stroke:skinSt,'stroke-width':.9,fill:'none'},fist);
+  const pt=E('g',{},hand);
+  E('path',{...hs,d:'M-7 1Q-8 12 0 13Q8 12 7 1Z'},pt);
+  E('rect',{...hs,x:-2,y:10,width:4.4,height:15,rx:2.2},pt);
+  c.armNear={g,el,open,fist,pt,cur:''};
+}
+
+// overlays
+const grade=E('rect',{x:0,y:0,width:W,height:H,fill:'#ff9a3c',opacity:.12,style:'mix-blend-mode:soft-light'},film);
+const tint=E('rect',{x:0,y:0,width:W,height:H,fill:'#000',opacity:.1,style:'mix-blend-mode:multiply'},film);
+E('rect',{x:0,y:0,width:W,height:H,fill:'url(#gVig)'},film);
+const dark=E('rect',{x:0,y:0,width:W,height:H,fill:'#000',opacity:0},film);
+// grain
+const gc=document.createElement('canvas');gc.width=gc.height=200;{const x=gc.getContext('2d'),d=x.createImageData(200,200);for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}x.putImageData(d,0,0)}
+E('pattern',{id:'pGrain',width:200,height:200,patternUnits:'userSpaceOnUse'},defs).appendChild(E('image',{href:gc.toDataURL(),width:200,height:200}));
+const grain=E('rect',{x:-200,y:-200,width:W+400,height:H+400,fill:'url(#pGrain)',opacity:.07,style:'mix-blend-mode:overlay'},film);
+const labelsL=E('g',{},film);
+const hud=E('g',{'font-family':'Oswald,Impact,sans-serif'},film);
+const hudBg=E('rect',{x:20,y:808,width:420,height:72,rx:6,fill:'#000',opacity:.55},hud);
+const hudScene=E('text',{x:34,y:840,fill:'#fff','font-size':26,'letter-spacing':2,opacity:.85},hud);
+const hudDay=E('text',{x:34,y:868,fill:'#ffd23a','font-size':20,'letter-spacing':2,opacity:.9},hud);
+const fzG=E('g',{opacity:0},hud);
+E('rect',{x:1350,y:812,width:220,height:58,rx:6,fill:'#000',opacity:.6,stroke:'#fff','stroke-width':2},fzG);
+E('text',{x:1460,y:852,fill:'#fff','font-size':32,'font-weight':700,'text-anchor':'middle','letter-spacing':8},fzG).textContent='FREEZE';
+const fzBar=E('rect',{x:1360,y:862,width:200,height:4,fill:'#ffd23a'},fzG);
+const fzFrame=E('rect',{x:10,y:10,width:W-20,height:H-20,fill:'none',stroke:'#fff','stroke-width':6,opacity:0},film);
+const card=E('g',{opacity:0},film);
+E('rect',{x:0,y:0,width:W,height:H,fill:'#000',opacity:.86},card);
+const cardBig=E('text',{x:800,y:440,fill:'#fff','font-family':'Oswald,Impact,sans-serif','font-size':110,'font-weight':700,'text-anchor':'middle','letter-spacing':10},card);
+const cardSub=E('text',{x:800,y:520,fill:'#ffd23a','font-family':'Oswald,Impact,sans-serif','font-size':40,'text-anchor':'middle','letter-spacing':4},card);
+const title=E('g',{opacity:0},film);
+E('rect',{x:0,y:0,width:W,height:H,fill:'#000'},title);
+E('text',{x:800,y:455,fill:'#f2ece4','font-family':'Oswald,Impact,sans-serif','font-size':150,'font-weight':700,'text-anchor':'middle','letter-spacing':18},title).textContent='DER LETZTE DEAL';
+E('rect',{x:560,y:490,width:480,height:4,fill:'#c8323c'},title);
+E('text',{x:800,y:550,fill:'#a39a91','font-family':'Inter,sans-serif','font-size':30,'text-anchor':'middle','letter-spacing':3},title).textContent='Ein Kurzfilm ohne Worte';
+const flash=E('rect',{x:0,y:0,width:W,height:H,fill:'#fff',opacity:0},film);
+
+// labels
+const LB={};for(const id of IDS){const g=E('g',{},labelsL);
+  const line=E('path',{stroke:CLAN[SPEC[id].clan],'stroke-width':2,opacity:.8},g);
+  const bgR=E('rect',{rx:8,fill:'#000',opacity:.72,stroke:CLAN[SPEC[id].clan],'stroke-width':1.5},g);
+  const tx=E('text',{fill:CLAN[SPEC[id].clan],'font-family':'Inter,sans-serif','font-weight':800,'font-size':24,'text-anchor':'middle','letter-spacing':.5},g);
+  tx.textContent=SPEC[id].name;LB[id]={g,line,bgR,tx,w:SPEC[id].name.length*15+26,off:0};}
+
+/* ================= gestures ================= */
+const REST=[5,8,'open'];
+const GS={
+ cross:{k:[[0,[4,-108,-4,108,'fist','fist']]],cross:1},
+ pitch:{k:[[0,[58,48,30,55,'open','open']],[1.0,[64,58,34,50,'open','open']],[1.5,[42,98,10,18,'open','open']],[2.3,[46,106,10,18,'open','open']],[2.8,[100,140,8,14,'point','open']],[3.9,[102,138,8,14,'point','open']],[4.5,[58,48,30,55,'open','open']]],loop:4.5,osc:(u,p)=>{if((u%4.5)>1.5&&(u%4.5)<2.4)p[1]+=Math.sin(u*22)*7}},
+ invite:{k:[[0,[62,30,-62,-30,'open','open']],[.7,[80,15,-80,-15,'open','open']],[1.4,[55,40,-55,-40,'open','open']]]},
+ handshake:{k:[[0,[12,12,5,8,'open','fist']],[1.0,[64,20,5,8,'open','fist']]],osc:(u,p)=>{if(u>1)p[0]+=Math.sin((u-1)*13)*5}},
+ stop:{k:[[0,[150,22,6,10,'open','fist']]]},
+ slam:{k:[[0,[20,40,6,25,'fist','fist']],[.45,[165,35,6,25,'fist','fist']],[.62,[62,15,6,25,'fist','fist']],[1.2,[58,18,6,25,'fist','fist']]]},
+ handsUp:{k:[[0,[130,70,-130,-70,'open','open']]],osc:(u,p)=>{p[0]+=Math.sin(u*9)*6;p[2]-=Math.sin(u*9+1)*6}},
+ nervous:{k:[[0,[118,148,14,40,'open','fist']]],osc:(u,p)=>{p[0]+=Math.sin(u*6)*8;p[1]+=Math.sin(u*5)*8;p[2]+=Math.sin(u*7)*10;p[3]+=Math.sin(u*4)*15}},
+ whisper:{k:[[0,[118,150,6,10,'open','open']]]},
+ pointBack:{k:[[0,[8,10,-78,-6,'open','point']]]},
+ soSo:{k:[[0,[62,55,6,10,'open','open']]],osc:(u,p)=>{p[0]+=Math.sin(u*13)*7}},
+ heart:{k:[[0,[47,-147,6,12,'open','open']]]},
+ rub:{k:[[0,[30,-95,-30,95,'open','open']]],osc:(u,p)=>{p[1]+=Math.sin(u*15)*7}},
+ plead:{k:[[0,[82,12,45,35,'open','open']]],osc:(u,p)=>{p[0]+=Math.sin(u*3)*8}},
+ reach:{k:[[0,[8,10,6,8,'open','open']],[.8,[58,28,6,8,'open','open']],[1.5,[60,34,6,8,'fist','open']],[2.1,[72,64,6,8,'open','open']],[2.6,[74,70,6,8,'open','open']]]},
+ protect:{k:[[0,[58,14,10,20,'open','fist']]]},
+ provoke:{k:[[0,[48,40,-48,-40,'open','open']]],osc:(u,p)=>{p[0]+=Math.sin(u*4)*10;p[2]-=Math.sin(u*4)*10}},
+ mouthHand:{k:[[0,[122,144,6,10,'open','open']]]},
+ point:{k:[[0,[90,6,10,25,'point','fist']]],aim:1},
+ fists:{k:[[0,[8,24,8,24,'fist','fist']]]},
+};
+function gestureArms(g,u,ctx){
+  const d=GS[g[2]],opts=g[3]||{};
+  let p=seq(u+(opts.off||0),d.k,d.loop).slice();
+  if(d.osc)d.osc(u+(opts.off||0),p);
+  if(d.aim&&opts.at){const tg=ctx.target(opts.at);if(tg){const dx=(tg.x-ctx.sx)*ctx.f,dy=tg.y-ctx.sy;let a=Math.atan2(dx,dy)*180/Math.PI;if(a<0)a=-a;p[0]=clamp(a,40,170)}}
+  return p;
+}
+
+/* ================= scenes ================= */
+const CH1=[610,800,990],CH4=[650,950],CH6=[650,800,950];
+const DL=[165,464],DR=[1435,464];
+const SC=[
+{ n:1,title:'Die Vorbereitung',day:'Tag 1',orig:'0:00–1:00',dur:12.6,fz:10,fd:2.5,grade:['#ff9a3c',.2],tint:.12,win:['#1f3550','#0b121b'],chairs:CH1,case:null,
+  doors:{R:[[0,0],[1.0,.85,.8],[4.6,0,.6]]},
+  snd:[[1.0,'doorOpen',1300],[4.9,'doorClose',1300],[6.8,'whoosh'],[9.3,'whoosh']],
+  cam:[[0,800,450,1],[4.0,800,450,1],[6.8,860,440,1.32],[6.8,'serge',-4,3.1],[9.3,'serge',-4,3.35],[9.3,850,462,1.1],[12.6,850,462,1.16]],
+  cast:{
+   serge:{mv:[[0,610,610]],sit:[[0,1]],tn:[[0,.08],[1.6,'juan',.7]],ex:[[0,'watchful'],[3.6,'skeptic',.5]],g:[[3.4,null,'cross']],lk:[[0,'cam'],[1.6,'juan']]},
+   leart:{mv:[[0,800,610]],sit:[[0,1]],tn:[[0,0],[2.0,'juan',.8]],ex:[[0,'confident'],[4.4,'interested']],lean:[[0,0],[4.6,10,1.0]],hd:[[5.6,6.9,'nod']],lk:[[0,'cam'],[2,'juan']]},
+   jon:{mv:[[0,990,610]],sit:[[0,1]],tn:[[0,-.1],[1.5,'juan',.6]],ex:[[0,'neutral'],[2.0,'watchful']],lk:[[0,'cam'],[1.5,'juan']]},
+   juan:{mv:[[1.2,1435,464],[4.3,1120,760]],op:[[0,0],[1.15,1,.45]],tn:[[0,-.5],[4.3,-.35,.5]],ex:[[0,'sly'],[4.2,'fakeSmile'],[6.4,'sly']],g:[[4.4,null,'pitch',{off:2.2}]],lk:[[0,'leart'],[4.2,'leart'],[6.0,'serge'],[6.8,'leart']]},
+  },
+  beats:[[0,'Titelkarte „Tag 1“'],[0.5,'Leart sitzt in der Mitte, Serge links, Jon rechts am Tisch'],[1.0,'Die rechte Tür geht auf – Juan kommt langsam herein'],[3.4,'Serge verschränkt die Arme'],[4.3,'Juan stellt sich vor die drei'],[4.4,'Juan deutet ein geheimes Geschäft an: Hand anbieten, Finger reiben, Hand zum Mund'],[4.6,'Leart lehnt sich interessiert vor und nickt; Jon beobachtet Juan genau'],[6.8,'Nahaufnahme: Serges skeptisches Gesicht, Augenbraue hoch'],[10,'FREEZE: alle vier erstarren in ihrer Emotion']],
+  pos:'Tisch in der Mitte. Dahinter sitzen (von der Kamera aus gesehen) Serge links, Leart in der Mitte, Jon rechts. Juan kommt durch die rechte Tür und bleibt vorne rechts vor dem Tisch stehen, Blick zu den dreien.',
+  camTxt:'Kamera auf Stativ in Tischhöhe frontal vor dem Tisch (Totale). Während Juans Gesten langsam heranzoomen. Dann Nahaufnahme nur von Serges Kopf und Schultern. Für den Freeze zurück in die Totale.',
+  roles:{
+   leart:['Sitzt breit und aufrecht in der Mitte, lehnt sich dann zu Juan vor und nickt langsam.','Selbstbewusst → interessiert: Augenbrauen hoch, leichtes Lächeln.','Nach vorn gelehnt, Kopf zu Juan, zufriedenes Lächeln.'],
+   jon:['Sitzt rechts neben Leart, dreht den Kopf zu Juan und folgt jeder Bewegung.','Wachsam, Augen leicht zusammengekniffen.','Aufrecht, fester Blick auf Juan.'],
+   serge:['Sitzt links, verschränkt die Arme, zieht eine Augenbraue hoch.','Misstrauisch: eine Braue oben, Mund schief.','Arme verschränkt, Kopf leicht schräg, skeptischer Seitenblick auf Juan.'],
+   juan:['Öffnet die rechte Tür, geht langsam rein, stellt sich vor die drei. Gesten: offene Hand anbieten → Finger reiben (Geld) → Hand an den Mund (geheim).','Geheimnisvoll, falsches Lächeln.','Hand am Mund („geheim“), schlaues Lächeln zu Leart.'],
+  }},
+{ n:2,title:'Das erste Treffen',day:'Tag 2',orig:'1:00–2:30',dur:13.2,fz:10.6,fd:2.5,grade:['#ffb36b',.14],tint:.1,win:['#22384f','#0b121b'],chairs:[],case:[[0,0]],
+  doors:{L:[[0,0],[.8,.85,.8],[5.4,0,.6]],R:[[0,0],[.8,.85,.8],[5.4,0,.6]]},
+  snd:[[.8,'doorOpen',160],[.85,'doorOpen',1440],[5.7,'doorClose',160],[5.75,'doorClose',1440],[8.9,'whoosh'],[10.3,'whoosh'],[10.1,'clasp',800]],
+  cam:[[0,800,450,1],[5.4,800,450,1],[7.8,800,500,1.45],[8.9,800,500,1.45],[8.9,800,520,2.3],[10.3,800,520,2.45],[10.3,800,468,1.04],[13.2,800,468,1.1]],
+  cast:{
+   juan:{mv:[[0,800,512]],tn:[[0,0]],ex:[[0,'neutral'],[5.4,'fakeSmile']],g:[[7.8,9.7,'invite']],lk:[[0,'cam'],[1.2,'leart'],[2.2,'david'],[3.4,'leart'],[7.8,'leart'],[8.4,'david'],[9.0,'leart'],[9.7,'cam']]},
+   leart:{mv:[[1.0,...DL],[4.6,580,775],[5.6,580,775],[7.6,677,778]],op:[[0,0],[1.0,1,.4]],tn:[[0,.8],[4.6,'david',.4]],ex:[[0,'serious']],g:[[8.8,null,'handshake']],lk:[[0,'david']]},
+   jon:{mv:[[1.4,...DL],[5.0,430,765]],op:[[0,0],[1.4,1,.4]],tn:[[0,.8],[5.0,'maxi',.5]],ex:[[0,'watchful']],lk:[[0,'maxi'],[6.2,'elson'],[7.4,'maxi'],[8.6,'elson']]},
+   serge:{mv:[[1.8,...DL],[5.3,285,752]],op:[[0,0],[1.8,1,.4]],tn:[[0,.8],[5.3,'juan',.5]],ex:[[0,'watchful'],[5.6,'skeptic']],lk:[[0,'juan']]},
+   david:{mv:[[1.0,...DR],[4.6,1020,775],[5.6,1020,775],[7.6,923,778]],op:[[0,0],[1.0,1,.4]],tn:[[0,-.8],[4.6,'leart',.4]],ex:[[0,'cold']],g:[[8.8,null,'handshake']],lk:[[0,'leart']]},
+   maxi:{mv:[[1.4,...DR],[5.0,1170,765]],op:[[0,0],[1.4,1,.4]],tn:[[0,-.8],[5.0,-.4,.5]],ex:[[0,'smug']],g:[[5.3,null,'cross']],lean:[[0,0],[5.3,-4]],lk:[[0,'leart']]},
+   elson:{mv:[[1.8,...DR],[5.3,1315,752]],op:[[0,0],[1.8,1,.4]],tn:[[0,-.8],[5.3,-.3,.5]],ex:[[0,'nervous']],hd:[[5.6,10.4,'dart']],lk:[[0,'juan'],[5.9,'leart'],[6.5,'cam'],[7.0,'jon'],[7.6,'juan'],[8.2,'serge'],[8.8,'david'],[9.4,'juan'],[10.0,'leart']]},
+  },
+  beats:[[0,'Titelkarte „Tag 2“'],[.8,'Beide Türen gehen auf'],[1.0,'Clan 1 kommt links rein (Leart, Jon, Serge), Clan 2 rechts (David, Maxi, Elson)'],[5.3,'Maxi verschränkt arrogant die Arme, Elson schaut nervös umher'],[5.6,'Leart und David gehen langsam aufeinander zu, ernster Blickkontakt'],[6.2,'Jon beobachtet die Gegner, Serge beobachtet Juan'],[7.8,'Juan fordert mit beiden Händen zum Handschlag auf'],[8.8,'Leart und David geben sich langsam die Hand'],[10.6,'FREEZE: alle sieben erstarren beim Handschlag']],
+  pos:'Geschlossener schwarzer Koffer in der Tischmitte. Juan steht hinter dem Tisch in der Mitte. Links vor dem Tisch: Leart (innen), Jon, Serge (außen). Rechts: David (innen), Maxi, Elson (außen). Leart und David treffen sich vor dem Tisch in der Mitte.',
+  camTxt:'Totale von vorn, damit beide Türen zu sehen sind. Langsam heran an Leart, David und Juan. Kurze Nahaufnahme der Hände beim Handschlag, Freeze in der Totale mit allen sieben.',
+  roles:{
+   leart:['Kommt als Erster links rein, geht langsam auf David zu, reicht ihm die Hand.','Ernst, kein Lächeln, direkter Blick in Davids Augen.','Handschlag mit David, Blick fest in seine Augen.'],
+   jon:['Folgt Leart, bleibt links stehen, beobachtet Maxi und Elson.','Wachsam, angespannt.','Steht hinter Leart, Blick zu Maxi.'],
+   serge:['Kommt als Letzter, bleibt ganz links, beobachtet vor allem Juan.','Misstrauisch, eine Braue oben.','Kopf zu Juan gedreht, skeptisch.'],
+   david:['Kommt rechts rein, geht langsam auf Leart zu, gibt ihm die Hand.','Kalt, kontrolliert, Augen leicht verengt.','Handschlag mit Leart, kühler Blick.'],
+   maxi:['Bleibt rechts stehen, verschränkt die Arme, Kinn hoch.','Arrogant, selbstsicheres Grinsen.','Arme verschränkt, Grinsen Richtung Clan 1.'],
+   elson:['Ganz rechts, schaut nervös hin und her.','Unruhig, Augen wandern.','Nervöser Blick zur Seite.'],
+   juan:['Steht hinter dem Koffer, zeigt mit beiden Händen auf die Anführer: „Gebt euch die Hand.“','Falsches, breites Lächeln.','Hände offen, falsches Lächeln.'],
+  }},
+{ n:3,title:'Der Verrat',day:'Tag 3',orig:'2:30–3:30',dur:14.6,fz:12,fd:2.6,grade:['#d0232c',.28],tint:.2,win:['#3a1418','#140607'],chairs:[],case:null,
+  doors:{L:[[0,0],[1.1,.6,.9]]},
+  snd:[[1.1,'doorOpenSoft',160],[4.8,'whoosh'],[10.8,'whoosh'],[11.5,'whoosh'],[11.95,'whoosh']],
+  cam:[[0,600,470,1.35],[4.8,600,470,1.35],[6.2,990,500,1.45],[9.2,990,500,1.45],[10.2,780,480,1.12],[10.8,780,480,1.12],[10.8,'juan',-4,2.7],[11.5,'juan',-4,2.85],[11.5,'serge',-4,3.4],[11.95,'serge',-4,3.5],[11.95,640,480,1.12],[14.6,640,480,1.17]],
+  cast:{
+   leart:{mv:[[0,540,765],[4.6,540,765],[6.8,-230,790]],tn:[[0,.7],[4.6,-.7,.4]],ex:[[0,'serious'],[3.4,'angry',.6]],hd:[[3.8,4.6,'nod']],lk:[[0,'juan'],[4.6,'cam']]},
+   juan:{mv:[[0,690,765],[5.0,690,765],[6.4,975,765]],tn:[[0,-.7],[4.8,.25,.3],[5.4,.7,.4],[9.8,.2,.4]],ex:[[0,'concerned'],[4.7,'sly',.3],[5.6,'neutral'],[6.6,'concerned'],[7.8,'fakeSmile'],[9.6,'neutral'],[10.0,'nervous'],[11.0,'sly',.4]],lk:[[0,'leart'],[4.7,'cam'],[5.4,'david'],[9.8,'cam']],g:[[1.4,2.5,'whisper'],[2.4,3.4,'pointBack'],[3.2,4.4,'soSo'],[6.6,7.6,'pointBack'],[7.6,9.4,'heart'],[11.0,null,'rub']],hd:[[2.8,3.6,'shake'],[7.0,7.8,'shake'],[9.8,11.1,'around']]},
+   david:{mv:[[0,1820,770],[4.8,1820,770],[6.3,1130,765],[9.0,1130,765],[10.6,1830,775]],tn:[[0,-.8],[9.0,.8,.4]],ex:[[0,'cold'],[8.2,'serious']],hd:[[8.6,9.2,'nod']],lk:[[0,'juan'],[9,'cam']]},
+   serge:{mv:[[0,224,468],[11.0,224,468],[11.5,212,461]],op:[[0,0],[1.4,1,.6]],tn:[[0,.5]],ex:[[0,'skeptic'],[10.9,'shock',.25]],lk:[[0,'juan']],g:[[11.0,null,'mouthHand']]},
+  },
+  beats:[[0,'Titelkarte „Tag 3“'],[.8,'Juan trifft Leart heimlich allein'],[1.4,'Juan flüstert per Geste, zeigt nach hinten auf Davids Seite, schüttelt den Kopf: „David ist nicht zu trauen.“'],[1.4,'Serge späht heimlich durch die linke Tür'],[3.8,'Leart nickt wütend und geht'],[4.7,'Juan grinst hinterlistig, als Leart weg ist'],[6.3,'Juan trifft David und zeigt das Gegenteil an: Hand aufs Herz, falsches Lächeln'],[9.0,'David nickt kühl und geht'],[9.8,'Juan schaut sich vorsichtig um … und lächelt hinterlistig'],[10.9,'Serge reißt die Augen auf, tritt erschrocken zurück'],[12,'FREEZE: Serge starrt erschrocken auf Juan, Juan glaubt sich unbeobachtet']],
+  pos:'Zwei getrennte Treffen vorne im Raum: erst links mit Leart, dann rechts mit David. Serge steht die ganze Zeit hinten in der halb offenen linken Tür und späht herein.',
+  camTxt:'Halbnah auf zwei Personen (Hüfte bis Kopf). Zwischen den Treffen nach rechts schwenken. Am Ende kurze Nahaufnahmen: Juans falsches Lächeln, dann Serges Schreck. Freeze als Totale, damit Serge hinten und Juan vorne zu sehen sind.',
+  roles:{
+   leart:['Steht links, hört Juan zu, nickt wütend und geht dann links aus dem Bild.','Ernst → wütend.','Nicht im Freeze (schon weg).'],
+   serge:['Versteckt sich hinten in der linken Tür und beobachtet Juan; am Ende tritt er erschrocken einen Schritt zurück.','Misstrauisch → geschockt, Augen weit offen.','Hand vor dem Mund, Augen weit offen, Blick auf Juan.'],
+   david:['Kommt von rechts, hört Juan zu, nickt einmal kühl, geht rechts ab.','Kalt → ernst.','Nicht im Freeze (schon weg).'],
+   juan:['Täuscht beide: bei Leart flüstern, nach rechts zeigen, Kopf schütteln; bei David nach links zeigen, Hand aufs Herz. Danach umschauen und Hände reiben.','Falsche Sorge, falsches Lächeln, heimliche Blicke, am Ende hinterlistiges Grinsen.','Reibt sich die Hände, grinst zufrieden, schaut nicht zu Serge.'],
+  }},
+{ n:4,title:'Das Geschäft scheitert',day:'Eine Woche später',orig:'3:30–5:00',dur:15.4,fz:12.8,fd:2.6,grade:['#9fc3ff',.16],tint:.08,win:['#2a3d55','#0b121b'],chairs:CH4,case:[[0,0],[2.4,1,1.3]],
+  doors:{},
+  snd:[[1.9,'latch',760],[2.15,'latch',840],[2.4,'caseOpen',800],[3.7,'whoosh'],[5.2,'whoosh'],[8.0,'whoosh'],[7.9,'chair',650],[8.8,'chair',950],[9.02,'slam',650]],
+  shake:[9.02],
+  cam:[[0,800,450,1.05],[1.3,800,450,1.05],[3.7,800,470,1.4],[3.7,800,510,3.6],[5.2,800,510,3.85],
+       [5.2,'leart',-4,2.9],[5.6,'leart',-4,3],[5.6,'david',-4,2.9],[6.0,'david',-4,3],[6.0,'jon',-4,2.9],[6.4,'jon',-4,3],[6.4,'maxi',-4,2.9],[6.8,'maxi',-4,3],[6.8,'elson',-4,2.9],[7.2,'elson',-4,3],[7.2,'serge',-4,2.9],[7.6,'serge',-4,3],[7.6,'juan',-4,2.9],[8.0,'juan',-4,3],
+       [8.0,800,470,1.08],[15.4,800,470,1.14]],
+  cast:{
+   leart:{mv:[[0,650,610]],sit:[[0,1],[7.9,0,.5]],tn:[[0,.25],[7.9,'david',.3]],ex:[[0,'serious'],[3.9,'shock',.25],[7.8,'angry',.3]],g:[[8.4,9.7,'slam'],[9.7,null,'point',{at:'david'}]],lk:[[0,'case'],[7.9,'david']]},
+   david:{mv:[[0,950,610]],sit:[[0,1],[8.8,0,.5]],tn:[[0,-.25],[8.8,'leart',.3]],ex:[[0,'cold'],[3.9,'shock',.25],[9.0,'accuse',.3]],g:[[1.2,3.9,'reach'],[9.3,null,'point',{at:'leart'}]],lk:[[0,'case'],[8.8,'leart']]},
+   jon:{mv:[[0,360,650],[9.2,360,650],[10.4,525,600]],tn:[[0,.45],[9.2,'david',.4]],ex:[[0,'watchful'],[3.9,'shock',.25],[9.0,'angry']],g:[[10.4,11.4,'protect'],[11.4,null,'point',{at:'maxi'}]],lk:[[0,'case'],[9.2,'david'],[11.4,'maxi']]},
+   serge:{mv:[[0,230,700]],tn:[[0,.5]],ex:[[0,'skeptic'],[3.9,'shock',.25],[8.6,'skeptic']],g:[[11.8,null,'point',{at:'elson'}]],lk:[[0,'case'],[8.6,'juan'],[9.3,'case'],[10.0,'juan'],[10.7,'case'],[11.4,'juan']]},
+   maxi:{mv:[[0,1260,660],[9.4,1260,660],[10.4,1170,725]],tn:[[0,-.45],[9.4,'leart',.4]],ex:[[0,'smug'],[3.9,'shock',.25],[9.2,'smug'],[10.6,'accuse']],g:[[9.6,11.0,'provoke'],[11.0,null,'point',{at:'jon'}]],lean:[[0,0],[9.6,-6]],lk:[[0,'case'],[9.4,'leart'],[11,'jon']]},
+   elson:{mv:[[0,1390,705]],tn:[[0,-.45]],ex:[[0,'nervous'],[3.9,'shock',.25],[8.6,'nervous']],g:[[8.6,11.6,'nervous'],[11.6,null,'point',{at:'serge'}]],hd:[[8.6,11.6,'dart']],lk:[[0,'case'],[8.6,'leart'],[9.2,'david'],[9.8,'juan'],[10.4,'maxi'],[11.0,'leart'],[11.6,'serge']]},
+   juan:{mv:[[0,800,505],[9.6,800,505],[11.8,1110,472]],tn:[[0,0],[9.6,.6],[11.8,-.2,.5]],ex:[[0,'neutral'],[3.9,'shock',.25],[9.4,'sly'],[11.8,'neutral']],lk:[[0,'case'],[9.6,'cam'],[11.8,'leart']]},
+  },
+  beats:[[0,'Titelkarte „Eine Woche später“'],[.5,'Leart und David sitzen am Tisch, die anderen stehen daneben, Juan hinten'],[1.2,'David beugt sich vor und öffnet langsam den Koffer'],[3.7,'Nahaufnahme: Der Koffer ist komplett leer'],[5.2,'Schockierte Gesichter, nacheinander: Leart, David, Jon, Maxi, Elson, Serge, Juan'],[7.9,'Leart springt auf und schlägt wütend auf den Tisch'],[8.8,'David steht auf und zeigt beschuldigend auf Leart'],[9.2,'Jon stellt sich schützend neben Leart; Maxi tritt provozierend vor; Elson gestikuliert nervös'],[9.6,'Juan zieht sich unauffällig nach hinten zurück; Serge blickt abwechselnd auf Koffer und Juan'],[11.4,'Alle zeigen wütend aufeinander'],[12.8,'FREEZE: alle zeigen aufeinander, Juan steht scheinbar unbeteiligt hinten']],
+  pos:'Leart sitzt links am Tisch, David rechts, Koffer genau dazwischen. Jon und Serge stehen links neben dem Tisch, Maxi und Elson rechts. Juan steht hinter dem Tisch in der Mitte und schleicht später nach hinten rechts.',
+  camTxt:'Totale, dann Nahaufnahme von oben in den offenen Koffer. Danach schnelle Schnitte auf jedes geschockte Gesicht (je ca. 1 s im echten Film). Für Streit und Freeze zurück in die Totale.',
+  roles:{
+   leart:['Sitzt, springt nach dem Öffnen auf und schlägt mit der Faust auf den Tisch, zeigt dann auf David.','Schock → Wut (Zähne zusammen, Brauen tief).','Steht, zeigt mit ausgestrecktem Arm auf David.'],
+   jon:['Geht schützend an Leart heran, Arm vor ihm, zeigt dann auf Maxi.','Schock → wütend.','Neben Leart, zeigt auf Maxi.'],
+   serge:['Schaut abwechselnd auf den Koffer und zu Juan, zeigt zuletzt auf Elson.','Schock → misstrauisch.','Zeigt auf Elson, Blick aber zu Juan!'],
+   david:['Öffnet langsam den Koffer, steht auf, zeigt beschuldigend auf Leart.','Schock → betrogen, anklagend.','Steht, zeigt auf Leart.'],
+   maxi:['Macht einen provozierenden Schritt nach vorn („Komm doch!“), zeigt auf Jon.','Schock → arrogant-aggressiv.','Brust raus, zeigt auf Jon.'],
+   elson:['Fuchtelt nervös, fasst sich an den Kragen, zeigt auf Serge.','Schock → nervös.','Zeigt zittrig auf Serge.'],
+   juan:['Spielt kurz Schock, schleicht sich dann nach hinten rechts.','Gespielter Schock → kurz ein Grinsen → unbeteiligt.','Steht hinten, Hände unten, tut unbeteiligt.'],
+  }},
+{ n:5,title:'Die Wahrheit',day:'Gleicher Tag',orig:'5:00–6:15',dur:13.8,fz:11.2,fd:2.6,grade:['#2f8fb8',.36],tint:.16,win:['#1c4a5e','#08161c'],chairs:CH4,case:[[0,1]],
+  doors:{},
+  snd:[[5.6,'whoosh'],[8.2,'whoosh'],[9.6,'whoosh'],[10.8,'whoosh']],
+  cam:[[0,800,450,1.05],[1.3,800,460,1.05],[3.0,800,500,1.25],[4.8,800,500,1.25],[5.6,'serge',40,1.9],[6.0,'serge',40,1.9],[7.2,'juan',-4,2.6],[8.2,'juan',-4,2.75],[8.2,800,460,1.05],[9.6,800,460,1.05],[9.6,800,425,1.55],[10.8,800,425,1.6],[10.8,820,460,1.06],[13.8,820,460,1.12]],
+  cast:{
+   serge:{mv:[[0,230,700],[1.4,230,700],[3.0,800,792]],tn:[[0,.5],[3.0,0,.4],[3.4,-.45,.4],[3.9,.45,.5],[4.5,0,.4],[4.9,'juan',1.0]],g:[[0,1.5,'point',{at:'elson'}],[3.0,4.9,'stop'],[5.2,10.6,'point',{at:'juan'}]],ex:[[0,'skeptic'],[3.0,'serious'],[5.0,'accuse']],lk:[[0,'juan'],[3.0,'cam'],[3.4,'leart'],[3.9,'david'],[4.6,'juan']]},
+   leart:{mv:[[0,650,610]],tn:[[0,'david'],[3.0,'serge',.4],[8.2,'juan',.5],[9.6,'david',.4],[10.6,'juan',.5]],ex:[[0,'angry'],[3.2,'realize'],[4.4,'serious'],[9.6,'realize'],[10.6,'serious']],g:[[0,3.3,'point',{at:'david'}],[3.3,null,'fists']],lk:[[0,'david'],[3.0,'serge'],[8.2,'juan'],[9.6,'david'],[10.6,'juan']]},
+   david:{mv:[[0,950,610]],tn:[[0,'leart'],[3.0,'serge',.4],[8.8,'juan',.5],[9.6,'leart',.4],[10.6,'juan',.5]],ex:[[0,'accuse'],[3.2,'realize'],[4.4,'cold'],[9.6,'realize'],[10.6,'serious']],g:[[0,3.3,'point',{at:'leart'}]],lk:[[0,'leart'],[3.0,'serge'],[8.8,'juan'],[9.6,'leart'],[10.6,'juan']]},
+   jon:{mv:[[0,525,600]],tn:[[0,'maxi'],[3.0,'serge',.4],[8.5,'juan',.5]],ex:[[0,'angry'],[3.2,'realize'],[8.5,'serious']],g:[[0,3.3,'point',{at:'maxi'}],[3.3,null,'fists']],lk:[[0,'maxi'],[3.0,'serge'],[8.5,'juan']]},
+   maxi:{mv:[[0,1170,725]],tn:[[0,'jon'],[3.0,'serge',.4],[9.1,'juan',.5]],ex:[[0,'accuse'],[3.2,'realize'],[9.1,'angry']],g:[[0,3.3,'point',{at:'jon'}]],lk:[[0,'jon'],[3.0,'serge'],[9.1,'juan']]},
+   elson:{mv:[[0,1390,705]],tn:[[0,'serge'],[9.4,'juan',.5]],ex:[[0,'nervous'],[3.2,'realize'],[9.4,'serious']],g:[[0,3.3,'point',{at:'serge'}]],lk:[[0,'serge'],[9.4,'juan']]},
+   juan:{mv:[[0,1110,472],[7.0,1110,472],[7.8,1150,464]],tn:[[0,-.3]],ex:[[0,'neutral'],[6.2,'nervous'],[7.4,'desperate']],g:[[7.2,null,'handsUp']],hd:[[7.8,9.8,'shake']],lk:[[0,'serge'],[8.0,'leart'],[8.8,'david'],[9.6,'serge']]},
+  },
+  beats:[[0,'Titelkarte „Gleicher Tag“'],[.5,'Alle zeigen noch wütend aufeinander'],[1.4,'Serge tritt plötzlich zwischen die beiden Gruppen'],[3.0,'Serge hebt die Hand: „Stopp!“ – alle senken die Arme'],[4.9,'Serge dreht sich langsam um und zeigt mit gestrecktem Arm auf Juan'],[6.0,'Die Kamera folgt seinem Finger bis zu Juan'],[7.2,'Juan weicht zurück, hebt beide Hände, schüttelt verzweifelt den Kopf'],[8.2,'Nacheinander drehen sich Leart, Jon, David, Maxi und Elson zu Juan'],[9.6,'Leart und David wechseln einen ernsten Blick: Beide wurden manipuliert'],[10.6,'Alle sechs wenden sich gemeinsam Juan zu'],[11.2,'FREEZE: alle sechs schauen Juan an, Juan steht allein und verzweifelt da']],
+  pos:'Alle bleiben auf ihren Plätzen aus Szene 4. Nur Serge läuft nach vorne in die Mitte vor den Tisch. Juan steht hinten rechts an der Wand.',
+  camTxt:'Totale. Bei Serges Zeigen: Kamera hinter/neben Serge, dann langsam entlang seines Arms zu Juan schwenken und auf Juan zoomen. Kurz halbnah auf Leart + David beim Blickwechsel. Freeze in der Totale.',
+  roles:{
+   leart:['Senkt den Arm, dreht sich zu Serge, dann zu Juan; wechselt einen Blick mit David.','Wut → Erkenntnis (große Augen) → ernst.','Fäuste unten, ernster Blick auf Juan.'],
+   jon:['Senkt den Arm, dreht sich als Zweiter zu Juan.','Erkenntnis → ernst.','Fäuste, Blick auf Juan.'],
+   serge:['Läuft in die Mitte, Hand hoch („Stopp“), schaut beide Gruppen an, dreht sich um und zeigt auf Juan.','Ernst, entschlossen, anklagend.','Steht vorne in der Mitte, Blick fest auf Juan.'],
+   david:['Senkt den Arm, dreht sich als Dritter zu Juan, Blickwechsel mit Leart.','Erkenntnis → kalt-ernst.','Ernster Blick auf Juan.'],
+   maxi:['Senkt den Arm, dreht sich als Vierter zu Juan.','Erkenntnis → wütend.','Wütender Blick auf Juan.'],
+   elson:['Senkt den Arm, dreht sich als Letzter zu Juan.','Erkenntnis → ernst.','Blick auf Juan.'],
+   juan:['Weicht nach hinten aus, hebt beide Hände, schüttelt den Kopf („Ich war’s nicht!“).','Nervös → verzweifelt, Schweiß.','Hände hoch, verzweifeltes Gesicht, allein vor allen.'],
+  }},
+{ n:6,title:'Das Ende',day:'',orig:'6:15–7:00',dur:20.4,fz:12.2,fd:3.0,grade:['#7aa58a',.24],tint:.18,win:['#4a6a58','#1a2a22'],chairs:CH6,case:[[0,1]],
+  doors:{L:[[0,0],[3.2,.85,.8],[7.4,0,.5]],R:[[0,0],[3.2,.85,.8],[7.4,0,.5]]},
+  snd:[[3.2,'doorOpen',160],[3.25,'doorOpen',1440],[7.6,'doorClose',160],[7.75,'doorClose',1440],[10.4,'chair',800],[17.4,'boom']],
+  dark:[[0,0],[8,0],[12.2,.35,3],[15.2,.35]],black:[[15.2,0],[17.0,1,1.8]],titleAt:17.4,
+  cam:[[0,800,440,1.3],[2.8,800,440,1.3],[3.6,800,460,1.0],[7.4,800,460,1.0],[9.4,880,470,1.5],[10.6,800,450,1.8],[11.6,800,450,1.85],[17.0,800,450,1.0],[20.4,800,450,1.0]],
+  cast:{
+   leart:{mv:[[3.4,650,610],[4.9,430,560],[6.4,168,466]],op:[[0,1],[6.2,0,.5]],tn:[[0,'juan'],[1.4,'david',.5],[2.8,-.75,.6]],hd:[[1.9,2.8,'nod']],ex:[[0,'serious'],[2.8,'sad',.6]],g:[[0,null,'fists']],lk:[[0,'juan'],[1.4,'david'],[2.8,'down'],[3.6,'cam']]},
+   david:{mv:[[3.4,950,610],[4.9,1170,560],[6.4,1432,466]],op:[[0,1],[6.2,0,.5]],tn:[[0,'juan'],[1.4,'leart',.5],[2.8,.75,.6]],hd:[[1.9,2.8,'nod']],ex:[[0,'serious'],[2.8,'sad',.6]],lk:[[0,'juan'],[1.4,'leart'],[2.8,'down'],[3.6,'cam']]},
+   jon:{mv:[[3.6,525,600],[5.0,330,540],[6.7,168,466]],op:[[0,1],[6.5,0,.5]],tn:[[0,'juan'],[3.0,-.75,.6]],ex:[[0,'serious'],[3.0,'sad']],g:[[0,null,'fists']],lk:[[0,'juan'],[3.0,'cam']]},
+   serge:{mv:[[3.4,800,792],[5.0,360,700],[6.2,220,560],[7.0,168,466]],op:[[0,1],[6.8,0,.5]],tn:[[0,'juan'],[3.0,-.75,.6]],ex:[[0,'serious'],[3.0,'sad']],lk:[[0,'juan'],[3.0,'cam']]},
+   maxi:{mv:[[3.6,1170,725],[5.0,1300,600],[6.7,1432,466]],op:[[0,1],[6.5,0,.5]],tn:[[0,'juan'],[3.0,.75,.6]],ex:[[0,'angry'],[3.0,'cold']],lk:[[0,'juan'],[3.0,'cam']]},
+   elson:{mv:[[3.4,1390,705],[5.4,1450,570],[7.0,1432,466]],op:[[0,1],[6.8,0,.5]],tn:[[0,'juan'],[3.0,.75,.6]],ex:[[0,'serious'],[3.0,'nervous']],lk:[[0,'juan'],[3.0,'cam']]},
+   juan:{mv:[[0,1150,464],[3.6,1150,464],[4.4,1100,500],[7.6,1100,500],[9.4,960,578],[10.4,800,612]],sit:[[0,0],[10.4,1,.9]],slump:[[0,0],[11.0,1,1.2]],tn:[[0,-.3],[3.8,-.6,.4],[5.0,.6,.5],[6.2,-.5,.5],[7.6,-.4],[10.4,0,.6]],g:[[3.8,7.4,'plead']],ex:[[0,'desperate'],[7.6,'sad',.8]],lk:[[0,'leart'],[3.8,'leart'],[5.0,'david'],[6.2,'leart'],[7.6,'down']]},
+  },
+  beats:[[0,'Titelkarte „Szene 6 – Das Ende“'],[1.4,'Leart und David schauen sich an und nicken leicht'],[2.8,'Beide wenden sich enttäuscht von Juan ab'],[3.4,'Clan 1 geht links durch die Tür, Clan 2 rechts'],[3.8,'Juan versucht vergeblich, sie mit den Händen aufzuhalten'],[7.4,'Die Türen schließen sich – Juan ist allein'],[7.6,'Juan geht langsam zum Tisch und setzt sich'],[11.0,'Schultern hängen, Kopf gesenkt; Kamera fährt zurück, Licht wird dunkler'],[12.2,'FINALER FREEZE: Juan allein vor dem leeren Koffer'],[15.2,'Langsame Schwarzblende'],[17.4,'Titel: DER LETZTE DEAL']],
+  pos:'Start wie Ende von Szene 5. Clan 1 (Leart, Jon, Serge) geht durch die linke Tür ab, Clan 2 (David, Maxi, Elson) durch die rechte. Juan geht zum mittleren Stuhl hinter dem Tisch und setzt sich vor den offenen, leeren Koffer.',
+  camTxt:'Halbnah auf Leart + David beim Nicken, dann Totale für den Abgang durch beide Türen. Am Ende frontal auf Juan am Tisch und langsam rückwärts wegfahren (oder auszoomen), Licht dimmen bzw. Raum abdunkeln.',
+  roles:{
+   leart:['Nickt David leicht zu, wendet sich ab und geht mit Jon und Serge links raus.','Ernst → enttäuscht.','Nicht im Freeze (schon weg).'],
+   jon:['Folgt Leart durch die linke Tür.','Enttäuscht.','Nicht im Freeze.'],
+   serge:['Geht als Letzter von Clan 1 links raus.','Enttäuscht.','Nicht im Freeze.'],
+   david:['Nickt Leart leicht zu, geht mit Maxi und Elson rechts raus.','Ernst → enttäuscht.','Nicht im Freeze.'],
+   maxi:['Geht rechts raus, würdigt Juan keines Blickes.','Kalt.','Nicht im Freeze.'],
+   elson:['Geht rechts raus.','Angespannt.','Nicht im Freeze.'],
+   juan:['Streckt die Hände nach beiden Seiten aus, um sie aufzuhalten. Dann geht er langsam zum Tisch, setzt sich, Schultern hängen, Kopf gesenkt.','Verzweifelt → traurig, leer.','Sitzt allein hinter dem leeren Koffer, Kopf gesenkt, Schultern hängen.'],
+  }},
+];
+let acc=0;for(const s of SC){s.start=acc;acc+=s.dur}
+const TOTAL=acc;
+
+/* ================= state computation ================= */
+const VEC={cam:[0,0],down:[0,1]};
+function computeScene(si,lt){
+  const S=SC[si],st=Math.min(lt,S.fz);
+  const out={};
+  // positions first
+  for(const id of IDS){const d=S.cast[id];if(!d){out[id]=null;continue}
+    const m=moveAt(d.mv,st);const sit=stepTrack(d.sit,st,.6)??0;
+    out[id]={id,d,x:m.x,y:m.y,amp:m.amp*(1-sit),dist:m.dist,dx:m.dx,sit,s:dS(m.y)};
+  }
+  const head=o=>{const hy=lerp(150,104,o.sit)+170;return{x:o.x,y:o.y-o.s*SPEC[o.id].h*hy}};
+  const target=name=>{if(name==='case')return{x:800,y:512};const o=out[name];return o?head(o):null};
+  const turnRes=(o)=>v=>{if(typeof v==='number')return v;if(v==='cam')return 0;const tg=target(v);if(!tg)return 0;const dx=tg.x-o.x;return Math.sign(dx||1)*clamp(.4+Math.abs(dx)/900,.4,.85)};
+  for(const id of IDS){const o=out[id];if(!o)continue;const d=o.d;
+    let turn=stepTrack(d.tn,st,.6,turnRes(o))??0;
+    o.op=stepTrack(d.op,st,.4)??1;
+    o.lean=stepTrack(d.lean,st,.6)??0;
+    o.slump=stepTrack(d.slump,st,.8)??0;
+    let ex=stepTrack(d.ex,st,.35,v=>EX[v])||EX.neutral;
+    o.ex=ex;
+    // head gestures
+    let fy=0,tilt=0,dart=0;o.ph=o.dist/(92*o.s);
+    for(const h of d.hd||[]){const w=sm((st-h[0])/.3)*sm((h[1]-st)/.3);if(w<=0)continue;const u=st-h[0];
+      if(h[2]==='nod'){fy+=Math.max(0,Math.sin(u*Math.PI*2*1.3))*4*w;tilt+=Math.sin(u*Math.PI*2*1.3)*2*w}
+      else if(h[2]==='shake')turn+=Math.sin(u*Math.PI*2*1.9)*.32*w*(turn>=0?1:-1);
+      else if(h[2]==='around')turn=lerp(turn,Math.sin(u*Math.PI*2*.55)*.85,w);
+      else if(h[2]==='dart')dart=w;}
+    if(o.slump>0){fy+=o.slump*5;tilt+=o.slump*5}
+    o.turn=turn;o.fy=fy;o.tilt=tilt;
+    const f=turn<0?-1:1;
+    // look
+    const lkRes=v=>{if(VEC[v])return VEC[v];const tg=target(v);if(!tg)return[0,0];const hp=head(o);const dx=(tg.x-hp.x)*f,dy=tg.y-hp.y;const L=Math.hypot(dx,dy)||1;return[dx/L,clamp(dy/L*1.2,-1,1)]};
+    let lk=stepTrack(d.lk,st,.18,lkRes)||[Math.min(1,Math.abs(turn)*1.2),0];
+    if(dart)lk=[lk[0]+Math.sin(st*9)*.6*dart,lk[1]+Math.sin(st*5.3)*.3*dart];
+    o.px=clamp(lk[0],-1,1);o.py=clamp(lk[1],-1,1);
+    // arms
+    const sy=o.y-o.s*SPEC[id].h*(lerp(150,104,o.sit)+116);
+    const ctx={f,sx:o.x+f*o.s*20,sy,target};
+    let N=[...REST],Fa=[...REST],cross=0;
+    if(o.amp>0){const sw=Math.sin(o.ph*Math.PI*2)*16*o.amp;N[0]+=sw;Fa[0]-=sw}
+    for(const g of d.g||[]){if(st<g[0])continue;const fi=.35,w=sm((st-g[0])/fi)*(g[1]==null?1:sm((g[1]-st)/fi));if(w<=0)continue;
+      const p=gestureArms(g,st-g[0],ctx);
+      N=[lerp(N[0],p[0],w),lerp(N[1],p[1],w),w>.5?p[4]:N[2]];
+      Fa=[lerp(Fa[0],p[2],w),lerp(Fa[1],p[3],w),w>.5?p[5]:Fa[2]];
+      cross=GS[g[2]].cross?w:lerp(cross,0,w);}
+    o.arms={N,F:Fa};o.cross=cross;
+    o.breath=Math.sin(st*2.1+id.length);
+    const bh=(st*0.37+id.length*.13)%1;o.blink=bh<.035||(o.ex.eye<.2);
+    o.time=st;
+    o.head=head(o);
+  }
+  return out;
+}
+function camAt(S,lt,state){
+  const res=k=>{if(typeof k[1]==='string'){const o=state[k[1]];if(!o)return[800,450,k[3]];return[o.head.x,o.head.y+o.s*40+k[2],k[3]]}return[k[1],k[2],k[3]]};
+  const K=S.cam;if(lt<=K[0][0])return res(K[0]);
+  let i=K.length-1;while(i>0&&K[i][0]>lt)i--;
+  if(i===K.length-1)return res(K[i]);
+  const A=res(K[i]),B=res(K[i+1]),u=ease((lt-K[i][0])/(K[i+1][0]-K[i][0]));
+  return[lerp(A[0],B[0],u),lerp(A[1],B[1],u),lerp(A[2],B[2],u)];
+}
+
+/* ================= render ================= */
+let curScene=-1;
+function sceneAt(t){for(let i=0;i<SC.length;i++)if(t<SC[i].start+SC[i].dur)return i;return SC.length-1}
+function setDoor(D,o){
+  const th=o*1.35,x0=D.x0,hx=D.hinge,dw=140,top=150,bot=456;
+  const fxp=hx+D.dir*dw*Math.cos(th),ft=top-16*Math.sin(th),fb=bot+22*Math.sin(th);
+  D.p.setAttribute('d',`M${hx} ${top}L${r1(fxp)} ${r1(ft)}L${r1(fxp)} ${r1(fb)}L${hx} ${bot}Z`);
+  const ix=(a)=>hx+D.dir*dw*Math.cos(th)*a;
+  D.ins.setAttribute('d',`M${r1(ix(.2))} ${r1(top+28)}L${r1(ix(.8))} ${r1(top+28-10*Math.sin(th))}L${r1(ix(.8))} ${r1(top+120)}L${r1(ix(.2))} ${r1(top+120)}ZM${r1(ix(.2))} ${r1(top+150)}L${r1(ix(.8))} ${r1(top+150)}L${r1(ix(.8))} ${r1(bot-25+14*Math.sin(th))}L${r1(ix(.2))} ${r1(bot-25)}Z`);
+  D.knob.setAttribute('cx',r1(ix(.88)));D.knob.setAttribute('cy',r1(306+4*Math.sin(th)));
+  D.glow.setAttribute('opacity',(o*.9).toFixed(2));
+  D.depth=o>.05?470:458;
+}
+let lastOrder='';
+const labelSmooth={};
+function render(t,snap){
+  const si=sceneAt(t),S=SC[si],lt=t-S.start;
+  if(si!==curScene){curScene=si;onSceneChange(si)}
+  const state=computeScene(si,lt);
+  // props
+  for(const k of['L','R'])setDoor(doors[k],stepTrack(S.doors[k],lt,.6)??0);
+  caseG.style.display=S.case?'':'none';
+  if(S.case){const o=stepTrack(S.case,Math.min(lt,S.fz),1)??0;
+    const lh=lerp(0,60,o);
+    caseLid.setAttribute('d',o<.15?'M733 520L867 520L857 505L743 505Z':'M743 505L857 505L857 505L743 505Z');
+    caseLid.style.display=o<.15?'':'none';
+    caseLidIn.setAttribute('d',`M743 505L857 505L${r1(860+o*4)} ${r1(505-lh)}L${r1(740-o*4)} ${r1(505-lh)}Z`);
+    caseLidIn.style.display=o>=.15?'':'none';caseInside.style.display=caseIn2.style.display=o>=.15?'':'none';
+    handle.style.display=o<.15?'':'none';
+    latches.setAttribute('opacity',o<.15?1:.6);
+  }
+  for(const ch of chairs){const on=S.chairs.includes(ch.x);ch.g.style.display=on?'':'none';if(on){const s=dS(610);ch.g.setAttribute('transform',`translate(${ch.x} 560) scale(${s.toFixed(3)})`)}}
+  // characters
+  const items=[{el:tableG,d:650},...chairs.filter(c=>S.chairs.includes(c.x)).map(c=>({el:c.g,d:c.depth})),{el:doors.L.g,d:doors.L.depth},{el:doors.R.g,d:doors.R.depth}];
+  for(const id of IDS){const o=state[id];C[id].draw(o);items.push({el:C[id].root,d:o?o.y+(o.sit?0:0):0})}
+  items.sort((a,b)=>a.d-b.d);
+  const key=items.map(i=>i.el.dataset.k||(i.el.dataset.k=Math.random().toString(36).slice(2,7))).join();
+  if(key!==lastOrder){lastOrder=key;for(const it of items)depthL.appendChild(it.el)}
+  // camera
+  let [cx,cy,cz]=camAt(S,lt,state);
+  const inFz=lt>=S.fz&&lt<S.fz+S.fd;
+  if(S.shake)for(const ts of S.shake){const d=lt-ts;if(d>0&&d<.8){const a=16*Math.exp(-d*6);cx+=Math.sin(d*55)*a;cy+=Math.cos(d*47)*a}}
+  cz=Math.max(1,cz);
+  const hw=800/cz,hh=450/cz;cx=clamp(cx,hw-60,W-hw+60);cy=clamp(cy,hh-40,H-hh+20);
+  world.setAttribute('transform',`translate(800 450) scale(${cz.toFixed(4)}) translate(${r1(-cx)} ${r1(-cy)})`);
+  world.style.filter=inFz?'saturate(.3) contrast(1.12) brightness(1.05)':'';
+  // grade
+  grade.setAttribute('fill',S.grade[0]);grade.setAttribute('opacity',S.grade[1]);tint.setAttribute('opacity',S.tint);
+  document.getElementById('win0').setAttribute('stop-color',S.win[0]);document.getElementById('win1').setAttribute('stop-color',S.win[1]);
+  const dk=stepTrack(S.dark,lt,1)??0,bl=stepTrack(S.black,lt,1)??0;
+  dark.setAttribute('opacity',Math.max(dk,bl).toFixed(3));
+  lampCone.setAttribute('opacity',(1-dk*.3).toFixed(2));
+  // grain
+  if(!snap)grain.setAttribute('transform',`translate(${(Math.random()*200)|0} ${(Math.random()*200)|0})`);
+  // freeze HUD
+  fzG.setAttribute('opacity',inFz?1:0);fzFrame.setAttribute('opacity',inFz?.55:0);
+  if(inFz)fzBar.setAttribute('width',r1(200*(1-(lt-S.fz)/S.fd)));
+  const fl=lt-S.fz;flash.setAttribute('opacity',fl>=0&&fl<.35?((1-fl/.35)*.55).toFixed(2):0);
+  // card
+  const co=lt<.9?1:clamp(1-(lt-.9)/.45,0,1);card.setAttribute('opacity',co.toFixed(2));
+  if(si===5&&lt>=S.titleAt){title.setAttribute('opacity',clamp((lt-S.titleAt)/1.4,0,1).toFixed(2))}else title.setAttribute('opacity',0);
+  // labels
+  const L=[];
+  for(const id of IDS){const o=state[id],lb=LB[id];
+    if(!o||o.op<.3||bl>.6||(si===5&&lt>=S.titleAt)){lb.g.style.display='none';continue}
+    const hy=lerp(150,104,o.sit)+124+46+SPEC[id].fh+22-o.slump*14;
+    const lean=o.lean*Math.PI/180,f=o.turn<0?-1:1,s=o.s*SPEC[id].h;
+    const wx=o.x+f*s*Math.sin(lean)*hy,wy=o.y-s*hy*Math.cos(lean);
+    const sx=(wx-cx)*cz+800,sy=(wy-cy)*cz+450;
+    if(sx<-60||sx>W+60||sy>H+40){lb.g.style.display='none';continue}
+    lb.g.style.display='';lb.g.style.opacity=clamp((o.op-.3)/.5,0,1)*(co>.5?0:1);
+    L.push({id,lb,ax:sx,ay:sy,x:clamp(sx,lb.w/2+8,W-lb.w/2-8),y:Math.max(sy-22,40),w:lb.w,h:36});
+  }
+  L.sort((a,b)=>b.ay-a.ay);
+  const placed=[];
+  for(const l of L){let moved=true,n=0;while(moved&&n<20){moved=false;n++;
+      for(const p of placed){if(Math.abs(l.x-p.x)<(l.w+p.w)/2+6&&Math.abs(l.y-p.y)<l.h+4){l.y=p.y-l.h-6;moved=true}}}
+    if(l.y<24){l.y=24}
+    placed.push(l);}
+  for(const l of L){const sm0=labelSmooth[l.id];const y=snap||sm0==null?l.y:lerp(sm0,l.y,.35);labelSmooth[l.id]=y;
+    const lb=l.lb;lb.tx.setAttribute('x',r1(l.x));lb.tx.setAttribute('y',r1(y+8));
+    lb.bgR.setAttribute('x',r1(l.x-l.w/2));lb.bgR.setAttribute('y',r1(y-17));lb.bgR.setAttribute('width',l.w);lb.bgR.setAttribute('height',34);
+    const gap=l.ay-(y+17);lb.line.setAttribute('d',gap>10?`M${r1(l.x)} ${r1(y+17)}L${r1(l.ax)} ${r1(l.ay-4)}`:'');}
+  // HUD
+  hudScene.textContent=`SZENE ${S.n} · ${S.title.toUpperCase()}`;hudBg.setAttribute('width',Math.max(200,hudScene.textContent.length*14+30));hudDay.textContent=S.day?S.day.toUpperCase():'';
+  hud.setAttribute('opacity',co>.5?0:1);
+  // panel
+  updatePanel(si,lt,state,[cx,cy,cz]);
+  return{si,lt};
+}
+
+/* ================= audio ================= */
+let AC=null,master=null,NB=null,soundOn=true;
+function initAudio(){if(AC)return;try{AC=new(window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.85;master.connect(AC.destination);
+  NB=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}catch(e){AC=null}}
+function out(pan){if(AC.createStereoPanner){const p=AC.createStereoPanner();p.pan.value=clamp(pan,-1,1);p.connect(master);return p}return master}
+function nz(t0,dur,o={}){const s=AC.createBufferSource();s.buffer=NB;const fl=AC.createBiquadFilter();fl.type=o.type||'lowpass';fl.frequency.setValueAtTime(o.f||1000,t0);if(o.f2)fl.frequency.exponentialRampToValueAtTime(o.f2,t0+dur);fl.Q.value=o.q||1;
+  const g=AC.createGain();g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(o.g||.4,t0+(o.a||.004));g.gain.exponentialRampToValueAtTime(.0001,t0+dur);
+  s.connect(fl).connect(g).connect(out(o.pan||0));s.start(t0,Math.random()*1.5);s.stop(t0+dur+.05)}
+function tn(t0,dur,o={}){const s=AC.createOscillator();s.type=o.type||'sine';s.frequency.setValueAtTime(o.f||100,t0);if(o.f2)s.frequency.exponentialRampToValueAtTime(o.f2,t0+dur);
+  const g=AC.createGain();g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(o.g||.3,t0+(o.a||.005));g.gain.exponentialRampToValueAtTime(.0001,t0+dur);
+  let n=s.connect(g);if(o.bp){const b=AC.createBiquadFilter();b.type='bandpass';b.frequency.value=o.bp;b.Q.value=o.q||5;n=n.connect(b)}n.connect(out(o.pan||0));s.start(t0);s.stop(t0+dur+.05)}
+function creak(t0,dur,f,g,pan){const s=AC.createOscillator();s.type='sawtooth';const N=24,c=new Float32Array(N);for(let i=0;i<N;i++)c[i]=f*(.8+Math.random()*.5+.2*Math.sin(i));s.frequency.setValueCurveAtTime(c,t0,dur);
+  const b=AC.createBiquadFilter();b.type='bandpass';b.frequency.value=f*5;b.Q.value=7;const gg=AC.createGain();gg.gain.setValueAtTime(.0001,t0);gg.gain.exponentialRampToValueAtTime(g,t0+.08);gg.gain.setValueAtTime(g,t0+dur*.7);gg.gain.exponentialRampToValueAtTime(.0001,t0+dur);
+  s.connect(b).connect(gg).connect(out(pan));s.start(t0);s.stop(t0+dur+.05)}
+function sfx(type,x=800,vol=1){
+  if(!AC||!soundOn)return;const t=AC.currentTime+.01,pan=(x-800)/900;
+  switch(type){
+   case'step':nz(t,.09,{f:650,g:.32*vol,pan});tn(t,.07,{f:95,f2:50,g:.22*vol,pan});nz(t,.025,{type:'highpass',f:3500,g:.05*vol,pan});break;
+   case'doorOpen':nz(t,.04,{type:'bandpass',f:2600,q:3,g:.4,pan});creak(t+.05,1.0,120,.2,pan);break;
+   case'doorOpenSoft':creak(t,1.1,150,.1,pan);break;
+   case'doorClose':tn(t,.4,{f:70,f2:42,g:.8,pan});nz(t,.28,{f:500,g:.6,pan});nz(t,.05,{type:'bandpass',f:2200,q:2,g:.35,pan});break;
+   case'latch':nz(t,.035,{type:'bandpass',f:3800,q:3,g:.6,pan});tn(t,.025,{type:'square',f:1900,g:.07,pan});break;
+   case'caseOpen':creak(t,.7,300,.1,pan);nz(t,.6,{type:'bandpass',f:900,f2:1600,q:2,g:.08,pan});break;
+   case'chair':{const s=AC.createBufferSource();s.buffer=NB;const b=AC.createBiquadFilter();b.type='bandpass';b.frequency.setValueAtTime(450,t);b.frequency.exponentialRampToValueAtTime(1100,t+.5);b.Q.value=8;
+     const g=AC.createGain();g.gain.setValueAtTime(.0001,t);for(let i=0;i<10;i++)g.gain.setValueAtTime(.25+Math.random()*.35,t+i*.05);g.gain.exponentialRampToValueAtTime(.0001,t+.55);
+     s.connect(b).connect(g).connect(out(pan));s.start(t);s.stop(t+.6);tn(t+.5,.15,{f:80,f2:50,g:.3,pan});break;}
+   case'slam':tn(t,.6,{f:58,f2:34,g:1,pan});nz(t,.32,{f:900,g:.9,pan});tn(t,.18,{type:'triangle',f:170,f2:90,g:.45,pan});nz(t+.02,.5,{type:'bandpass',f:3000,q:4,g:.06,pan});break;
+   case'freeze':nz(t,.03,{type:'highpass',f:2500,g:.5});nz(t+.07,.03,{type:'highpass',f:2500,g:.45});tn(t,.6,{f:130,f2:40,g:.45});nz(t,.5,{type:'bandpass',f:2400,f2:300,q:1.5,g:.12});break;
+   case'whoosh':nz(t,.32,{type:'bandpass',f:300,f2:1900,q:1.2,g:.13});break;
+   case'clasp':nz(t,.07,{type:'bandpass',f:1400,q:1,g:.2,pan});break;
+   case'boom':tn(t,2.4,{f:50,f2:28,g:.95});nz(t,1.6,{f:220,g:.45});break;
+  }
+}
+// build event list (global time)
+const EVENTS=[];
+for(const S of SC){
+  for(const e of S.snd||[])EVENTS.push({t:S.start+e[0],type:e[1],x:e[2]??800});
+  EVENTS.push({t:S.start+S.fz,type:'freeze'});
+  for(const id in S.cast){const d=S.cast[id];if(!d.mv)continue;
+    for(let i=0;i<d.mv.length-1;i++){const A=d.mv[i],B=d.mv[i+1],len=Math.hypot(B[1]-A[1],B[2]-A[2]);if(len<5)continue;
+      const sAvg=dS((A[2]+B[2])/2),n=Math.max(2,Math.round(len/(46*sAvg)));
+      for(let k=0;k<n;k++){const tt=A[0]+(k+.5)/n*(B[0]-A[0]);if(tt>S.fz)break;const op=stepTrack(d.op,tt,.4)??1;if(op<.3)continue;
+        EVENTS.push({t:S.start+tt,type:'step',x:lerp(A[1],B[1],(k+.5)/n),vol:.55+dS(lerp(A[2],B[2],(k+.5)/n))*.45})}}
+  }
+}
+EVENTS.sort((a,b)=>a.t-b.t);
+function fireEvents(t0,t1){for(const e of EVENTS){if(e.t>t1)break;if(e.t>t0)sfx(e.type,e.x,e.vol||1)}}
+
+/* ================= panel ================= */
+const $=id=>document.getElementById(id);
+const plan=$('plan');
+const planBg=E('g',{},plan);
+const PX=x=>20+(x+260)/2120*320, PY=z=>34+z*190;
+const tx2=(x,y)=>{const s=dS(y);return[PX(800+(x-800)/s*.82),PY((y-455)/445)]};
+E('rect',{x:10,y:24,width:340,height:6,fill:'#5a4a3e'},planBg);
+E('text',{x:180,y:18,fill:'#8a8078','font-size':11,'text-anchor':'middle','font-family':'Inter'},planBg).textContent='Rückwand (Fenster)';
+for(const dx of[165,1435]){const[x]=tx2(dx,464);E('rect',{x:x-14,y:22,width:28,height:10,fill:'#c9a14a'},planBg);E('text',{x,y:46,fill:'#c9a14a','font-size':10,'text-anchor':'middle','font-family':'Inter'},planBg).textContent='Tür'}
+{const a=tx2(470,610),b=tx2(1130,610),c=tx2(1200,700),d=tx2(400,700);E('path',{d:`M${a}L${b}L${c}L${d}Z`,fill:'#5a3424',stroke:'#8a5a3a'},planBg);
+ E('text',{x:180,y:(a[1]+c[1])/2+4,fill:'#d8b89a','font-size':11,'text-anchor':'middle','font-family':'Inter'},planBg).textContent='Tisch'}
+const planCase=E('rect',{width:16,height:8,fill:'#111',stroke:'#ccc'},planBg);
+const planChairs=E('g',{},plan);
+const camG=E('g',{},plan);
+const camCone=E('path',{fill:'#ffd23a',opacity:.12,stroke:'#ffd23a','stroke-opacity':.4},camG);
+const camIco=E('g',{},camG);E('rect',{x:-11,y:-7,width:22,height:14,rx:3,fill:'#ffd23a'},camIco);E('path',{d:'M-5-7L-3-12L3-12L5-7Z',fill:'#ffd23a'},camIco);E('circle',{r:4,fill:'#111'},camIco);
+E('text',{x:180,y:246,fill:'#8a8078','font-size':10,'text-anchor':'middle','font-family':'Inter'},plan).textContent='Kamera / Zuschauer';
+const PD={};for(const id of IDS){const g=E('g',{},plan);const col=CLAN[SPEC[id].clan];
+  const dir=E('path',{stroke:col,'stroke-width':3,'stroke-linecap':'round'},g);E('circle',{r:7,fill:col,stroke:'#000','stroke-width':1.5},g);
+  const t=E('text',{y:-11,class:'pl',fill:col,'font-size':11.5,'font-weight':700,'text-anchor':'middle','font-family':'Inter'},g);t.textContent=SPEC[id].name;PD[id]={g,dir,t}}
+function updatePlan(S,state,cam){
+  const[cx,,cz]=cam;
+  if(S.case){const[x,y]=tx2(800,655);planCase.setAttribute('x',x-8);planCase.setAttribute('y',y-4);planCase.style.display=''}else planCase.style.display='none';
+  planChairs.innerHTML='';for(const x of S.chairs){const[px,py]=tx2(x,585);E('rect',{x:px-8,y:py-5,width:16,height:7,rx:2,fill:'#6a2a1e'},planChairs)}
+  for(const id of IDS){const o=state[id],p=PD[id];if(!o||o.op<.3){p.g.style.display='none';continue}p.g.style.display='';
+    const[x,y]=tx2(o.x,o.y);p.g.setAttribute('transform',`translate(${r1(x)} ${r1(y)})`);
+    p.px=x;p.py=y;p.t.setAttribute('y',-11);for(const q of IDS){if(q===id)break;const P=PD[q];if(P.g.style.display!=='none'&&P.px!=null&&Math.abs(P.px-x)<34&&Math.abs(P.py-y)<16&&P.t.getAttribute('y')==='-11'){p.t.setAttribute('y',22);break}}
+    const a=o.turn*1.25,dx=Math.sin(a)*14,dy=Math.cos(a)*14;p.dir.setAttribute('d',`M0 0L${r1(dx)} ${r1(dy)}`)}
+  const camX=clamp(PX(800+(cx-800)*.9),30,330);camIco.setAttribute('transform',`translate(${r1(camX)} 230)`);
+  const half=150/cz;camCone.setAttribute('d',`M${r1(camX)} 226L${r1(camX-half)} 30L${r1(camX+half)} 30Z`);
+}
+let lastBeat=-1,lastPanelScene=-1;
+function onSceneChange(si){
+  const S=SC[si];
+  $('sTitle').textContent=`Szene ${S.n} – ${S.title}`;
+  $('sMeta').textContent=`${S.day?S.day+' · ':''}Originaldauer ${S.orig} · Freeze ${S.fd.toFixed(1).replace('.',',')} s in der Vorschau`;
+  $('beats').innerHTML=S.beats.map((b,i)=>`<li data-i="${i}" class="${/FREEZE/.test(b[1])?'fz':''}"><span>${fmt(S.start+b[0])}</span>${b[1]}</li>`).join('');
+  $('sCam').innerHTML=`<b>Positionen:</b> ${S.pos}<br><br><b>Kamera:</b> ${S.camTxt}`;
+  $('roles').innerHTML=IDS.map(id=>{const r=S.roles[id],sp=SPEC[id],col=CLAN[sp.clan];
+    if(!r)return`<div class="role off"><h4 style="color:${col}">${sp.name}</h4><p><em>Nicht in dieser Szene.</em></p></div>`;
+    return`<div class="role"><h4 style="color:${col}">${sp.name} <em>· ${sp.role}</em></h4><p><em>Aktion:</em> ${r[0]}</p><p><em>Mimik:</em> ${r[1]}</p><p><em>Freeze:</em> ${r[2]}</p></div>`}).join('');
+  document.querySelectorAll('#scenes button').forEach((b,i)=>b.classList.toggle('cur',i===si));
+  lastBeat=-1;
+}
+function updatePanel(si,lt,state,cam){
+  const S=SC[si];let bi=0;S.beats.forEach((b,i)=>{if(lt>=b[0])bi=i});
+  if(bi!==lastBeat){lastBeat=bi;document.querySelectorAll('#beats li').forEach((li,i)=>li.classList.toggle('now',i===bi))}
+  updatePlan(S,state,cam);
+}
+function fmt(t){t=Math.max(0,t);return`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`}
+
+// cast table + scene buttons + segments
+$('cast').innerHTML=IDS.map(id=>{const s=SPEC[id];return`<tr><td style="color:${CLAN[s.clan]};font-weight:800">${s.name}</td><td>${s.role}</td><td>${s.trait}</td></tr>`}).join('');
+$('scenes').innerHTML=SC.map((s,i)=>`<button data-i="${i}">${s.n} · ${s.title}<small>${s.day||'Finale'} · ${fmt(s.start)}</small></button>`).join('');
+const segCols=['#6b4a2a','#7a5a3a','#7a1f26','#3d5470','#1f5a6e','#3f5a48'];
+$('segs').innerHTML=SC.map((s,i)=>`<i style="width:${s.dur/TOTAL*100}%;background:${segCols[i]}"><b style="left:${s.fz/s.dur*100}%;width:${s.fd/s.dur*100}%"></b></i>`).join('');
+
+/* ================= playback ================= */
+let T=0,playing=false,last=0,speed=1,loop=false;
+const playB=$('play'),scrub=$('scrub');
+function setPlay(p){playing=p;playB.textContent=p?'❚❚ Pause':'▶ Abspielen';if(p){initAudio();AC&&AC.resume&&AC.resume();last=performance.now()}}
+function seek(t){T=clamp(t,0,TOTAL);render(T,true);syncUI()}
+function syncUI(){scrub.value=Math.round(T/TOTAL*1000);$('time').textContent=`${fmt(T)} / ${fmt(TOTAL)}`}
+function frame(now){
+  if(playing){const dt=Math.min(.1,(now-last)/1000)*speed;last=now;const t0=T;T+=dt;
+    if(T>=TOTAL){if(loop){T=0}else{T=TOTAL;setPlay(false)}}
+    fireEvents(t0,T);render(T,false);syncUI();}
+  requestAnimationFrame(frame);
+}
+playB.onclick=()=>{if(!playing&&T>=TOTAL)T=0;setPlay(!playing)};
+$('restart').onclick=()=>{seek(0);setPlay(true)};
+$('loop').onclick=e=>{loop=!loop;e.currentTarget.classList.toggle('on',loop)};
+$('speed').onchange=e=>speed=+e.target.value;
+$('snd').onclick=e=>{soundOn=!soundOn;e.currentTarget.classList.toggle('on',soundOn);e.currentTarget.textContent=soundOn?'🔊 Ton an':'🔇 Ton aus';if(soundOn)initAudio()};
+scrub.oninput=()=>seek(scrub.value/1000*TOTAL);
+$('scenes').onclick=e=>{const b=e.target.closest('button');if(!b)return;seek(SC[+b.dataset.i].start+.01);setPlay(true)};
+const player=$('player');
+function toggleFS(){
+  if(document.fullscreenElement||player.classList.contains('pseudo')){if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});player.classList.remove('pseudo');return}
+  const p=player.requestFullscreen?player.requestFullscreen():null;
+  if(p&&p.catch)p.catch(()=>player.classList.add('pseudo'));else if(!p)player.classList.add('pseudo');
+}
+$('fs').onclick=toggleFS;
+film.onclick=()=>{if(!playing&&T>=TOTAL)T=0;setPlay(!playing)};
+addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)&&e.target.type!=='range')return;
+  if(e.code==='Space'){e.preventDefault();setPlay(!playing)}
+  else if(e.key==='ArrowRight'){seek(T+3)}else if(e.key==='ArrowLeft'){seek(T-3)}
+  else if(/^[1-6]$/.test(e.key)){seek(SC[+e.key-1].start+.01)}
+  else if(e.key==='f'||e.key==='F')toggleFS();
+  else if(e.key==='Escape')player.classList.remove('pseudo');});
+// card text per scene
+const _os=onSceneChange;
+onSceneChange=function(si){_os(si);const S=SC[si];cardBig.textContent=S.day?S.day.toUpperCase():`SZENE ${S.n}`;cardSub.textContent=`Szene ${S.n} – ${S.title}`};
+window.__seek=t=>{T=t;render(T,true);syncUI()};
+window.__total=TOTAL;
+seek(0);
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
